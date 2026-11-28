@@ -50,6 +50,14 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   named one timestamp for leakage tests (`mule_since`, the first laundering payment). The final
   labels have both `mule_at` and `first_laundering_at`, and no decision yet says which one
   features must precede.
+- **Stage 2: a "no scheme" group in detection effectiveness by laundering pattern.** 38.01% of
+  laundering transactions sit in no scheme (`data/README.md`, Patterns). Reporting only the
+  eight named patterns would hide whether the rules catch them, so the evaluation harness design
+  should give them a group of their own.
+- **Stage 2: measure detection by scheme as well as by account.** `scheme_id` makes it possible
+  to ask whether each scheme was caught at all, e.g. at least one of its accounts alerted. Find a
+  public source on how banks measure detection at network or case level before it shapes the
+  evaluation harness design.
 - **Stage 3: simulator artefacts.** ACH, Wire, Reinvestment and cross-currency signals are cleaner
   than real behaviour is likely to be; compare model performance with and without payment format
   and currency features.

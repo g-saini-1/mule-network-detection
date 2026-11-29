@@ -13,6 +13,10 @@ this template:
 Section references in older entries mean the scope document as it was when the entry was
 written; git history keeps those versions.
 
+Entries from "Key transactions once at ingestion" (2026-11-29) onwards name no code or data files
+(e.g. functions, `make` targets or file paths); they refer to rules, components and datasets by
+name. Earlier entries are kept as written.
+
 ## 2026-10-24: Strip zero-padding from bank IDs
 
 - **Context:** The transactions file pads bank codes inconsistently: `010` and `0010` both appear
@@ -428,3 +432,24 @@ rules as worded at the time; R4 now states the order-ignored rule.*
   pattern", and "typology coverage", the design view of which patterns each rule targets, becomes
   "laundering pattern coverage". Typology stays a project-level term for the method the project targets, money mule
   activity. Earlier entries keep their wording.
+
+## 2026-11-29: Key transactions once at ingestion
+
+- **Context:** The transaction ID (P1) is each raw row's position, assigned whenever the typed
+  loader reads the raw transactions file. Ground truth needs the same ID, but must match pattern
+  rows on raw text, which typed transactions no longer hold: P2 strips bank ID padding and parses
+  amounts. If each process recomputed P1, the IDs would match only if every run read the same
+  file in the same way, and nothing checks that.
+- **Options considered:** each reader recomputes P1; each reader recomputes P1 and checks the raw
+  file's hash, with outputs recording that hash; P1 assigned once at ingestion into a stored
+  dataset that every later process reads, with lineage recorded.
+- **Decision and rationale:** Key once at ingestion, the usual data-engineering approach (e.g. the
+  bronze layer of a medallion architecture, or surrogate keys assigned in a staging area).
+  Ingestion runs after validation. It assigns P1 to each raw transaction and stores every
+  transaction's fields as text, with its transaction ID and the raw file's hash, as the ingested
+  transactions in the interim zone. Transaction preparation (P2 onwards) and ground truth (T1 to
+  T3) read only the ingested transactions, so the ID is created once, and a pattern row gets an
+  ID only by matching an ingested transaction. Every derived dataset records the raw file's hash,
+  and anything joining datasets checks they match. P1 stays numbered P1 in the transaction
+  preparation guide. This supersedes the choice not to adopt lineage metadata (2026-11-28, "Write, audit, then
+  publish the prepared transactions file").

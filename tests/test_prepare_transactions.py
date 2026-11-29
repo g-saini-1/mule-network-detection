@@ -12,11 +12,11 @@ from mule_detection.source import load
 from mule_detection.source.prepare_transactions import (
     _check_output,
     _flag_duplicates,
-    _publish,
     _sort_by_time,
     load_prepared_transactions,
     prepare_transactions,
 )
+from mule_detection.utils.publish import publish
 
 AUD = "Australian Dollar"
 SETTINGS = CurrencySettings(base_currency="US Dollar", min_amount_paid=100.0, tolerance=0.005)
@@ -195,17 +195,8 @@ def test_p8_a_value_different_from_the_raw_file_fails(column, raw_value):
 
 def test_published_file_reads_back_unchanged_and_meets_the_contract(tmp_path):
     path = tmp_path / "transactions.parquet"
-    _publish(prepared(), path)
+    publish(prepared(), path, audit=load_prepared_transactions)
     pd.testing.assert_frame_equal(load_prepared_transactions(path), prepared())
-
-
-def test_a_failed_publish_leaves_the_previous_file_and_no_temporary_file(tmp_path):
-    path = tmp_path / "transactions.parquet"
-    _publish(prepared(), path)
-    with pytest.raises(pa.errors.SchemaErrors, match="is_laundering"):
-        _publish(prepared().assign(is_laundering=0), path)
-    pd.testing.assert_frame_equal(load_prepared_transactions(path), prepared())
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["transactions.parquet"]
 
 
 def test_reading_a_file_that_breaks_the_contract_fails(tmp_path):

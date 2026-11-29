@@ -34,6 +34,7 @@ from mule_detection.source import load
 from mule_detection.source.prepared_transactions_contract import PreparedTransactionsContract
 from mule_detection.source.typed_transactions_contract import TypedTransactionsContract
 from mule_detection.utils.config import load_config, repo_path
+from mule_detection.utils.publish import publish
 
 __all__ = [
     "PREPARED_COLUMNS",
@@ -205,25 +206,6 @@ def _prepared_path() -> Path:
     return repo_path(load_config("data")["paths"]["prepared_transactions"])
 
 
-def _publish(prepared: pd.DataFrame, path: Path) -> None:
-    """Write `prepared` to `path` by write, audit, publish (DEVELOPMENT.md, "Data").
-
-    The temporary file sits beside `path`, so the rename that publishes it is atomic. If any step
-    fails, the temporary file is removed and the file at `path`, if there is one, is left as it
-    was.
-    """
-    temporary = path.with_name(path.name + ".tmp")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        prepared.to_parquet(temporary, index=False)
-        # The audit reads the written file exactly as consumers do, so a change in the Parquet
-        # round trip, e.g. to a column's type, is caught before the file is published.
-        load_prepared_transactions(temporary)
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-
 def load_prepared_transactions(path: Path | None = None) -> pd.DataFrame:
     """Read the prepared transactions and check them against their contract.
 
@@ -257,7 +239,7 @@ def main() -> None:
         _check_output(result.transactions, load.load_raw_transactions(columns=_RECONCILED_COLUMNS))
         path = _prepared_path()
         logger.info("Publishing %s", path)
-        _publish(result.transactions, path)
+        publish(result.transactions, path, audit=load_prepared_transactions)
     except Exception:
         logger.exception("transaction preparation failed")
         raise SystemExit(1) from None

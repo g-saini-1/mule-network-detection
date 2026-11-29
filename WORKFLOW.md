@@ -15,9 +15,13 @@ following [CLAUDE.md](CLAUDE.md). Coding and testing standards are in
 2. **Learn the concepts first,** in plain language from the public sources in CLAUDE.md
    ("Personas"), and check understanding before any code is proposed.
 3. **Review the parked notes** for the stage in `docs/backlog.md`.
-4. **Plan, review, then confirm.** The plan states what will be built and which files change. The
-   financial crime practitioner reviews it for realism and laundering pattern coverage, and work
-   starts once the model owner confirms.
+4. **Plan, review, then confirm.** The plan states what will be built and which files change.
+   Before it is reviewed, the tech lead checks each input, output and boundary in the plan against
+   `docs/solution_architecture.md` and the rule guides. If two documents disagree, or the plan
+   departs from one, the plan says so as an open question, and work stops until the model owner
+   decides which document changes. That change, with a `docs/decisions.md` entry, is made before
+   any code. The financial crime practitioner then reviews the plan for realism and laundering
+   pattern coverage, and work starts once the model owner confirms.
 5. **Add only the dependencies the stage needs.**
 
 Findings from every review, here and at the close of the stage, are fixed once the model owner
@@ -26,15 +30,19 @@ approves, drafted as a `docs/decisions.md` entry, or parked in `docs/backlog.md`
 ## Build
 
 1. **Build only what the stage plan in `scope_and_rationale.md` commits to.**
-2. **Test alongside the code:** label logic, data validation and every feature function. Test
+2. **Settle conflicts between documents before code.** The plan for each piece of work gets the
+   same check against the documents as a stage plan (Start a stage, step 4). If a conflict between
+   documents appears while building, work stops and it is raised with the model owner; it is
+   never resolved in code.
+3. **Test alongside the code:** label logic, data validation and every feature function. Test
    design starts from [docs/test_strategy.md](docs/test_strategy.md), which sets what each kind
    of test covers, and follows the conventions in DEVELOPMENT.md ("Tests").
-3. **Review each piece of work before it is committed:** once a rule or module and its tests pass
+4. **Review each piece of work before it is committed:** once a rule or module and its tests pass
    `make check`, the tech lead reviews the code (CLAUDE.md, "Personas").
-4. **Flag assumptions and departures from the stage plan,** each with a `docs/decisions.md` entry.
-5. **Park scope creep** in `docs/backlog.md`.
-6. **Report only numbers produced by running the code;** mark anything unverified as such.
-7. **Run the documentation checks** (`.claude/skills/docs-check/SKILL.md`) whenever documentation
+5. **Flag assumptions and departures from the stage plan,** each with a `docs/decisions.md` entry.
+6. **Park scope creep** in `docs/backlog.md`.
+7. **Report only numbers produced by running the code;** mark anything unverified as such.
+8. **Run the documentation checks** (`.claude/skills/docs-check/SKILL.md`) whenever documentation
    changes.
 
 ## Close a stage

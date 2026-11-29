@@ -20,8 +20,9 @@ laundering payment is known (see How the laundering flag is set).
 ## Getting the data
 
 ```bash
-make data           # download into data/raw (skipping unchanged files), then validate
+make data           # download into data/raw (skipping unchanged files), validate, then ingest
 make validate-data  # re-run the validation checks only
+make ingest         # re-run ingestion only
 ```
 
 Credentials are read from `~/.kaggle/access_token`, outside the repository. Each download is

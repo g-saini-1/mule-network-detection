@@ -58,6 +58,18 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   to ask whether each scheme was caught at all, e.g. at least one of its accounts alerted. Find a
   public source on how banks measure detection at network or case level before it shapes the
   evaluation harness design.
+- **Stage 2: patterns the mule label cannot measure.** Fan-in and fan-out hub accounts only
+  receive or only send, so R4 does not label them mules, and some schemes contain no mule at all.
+  Measured only through mule labels, those patterns would look poorly detected because of the
+  label, not the rules. The harness design should say which patterns the mule label can measure,
+  and report the schemes with no mule for each pattern.
+- **Stage 2: fragment schemes and schemes across the split.** Some schemes have only one or two
+  transactions, too few to show their pattern, and some have payments on both sides of the
+  temporal split. The harness design should decide how fragment schemes count, how a scheme is
+  assigned to a period, and show each pattern's results with the number of schemes behind them.
+- **Stage 2: lineage of both label files.** The transaction labels record the raw transactions
+  file's hash but not the patterns file's, and the account labels record no hash. Record both
+  before the harness joins the label files, so it can check they come from the same inputs.
 - **Stage 3: simulator artefacts.** ACH, Wire, Reinvestment and cross-currency signals are cleaner
   than real behaviour is likely to be; compare model performance with and without payment format
   and currency features.
@@ -66,6 +78,9 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
 - **Stage 4: add ML with graph features to detection effectiveness by laundering pattern,** for
   both the full and the partial view, to show which laundering patterns network context helps
   with and how much of that survives when one bank sees only part of the network.
+- **Stage 4: whose view a caught scheme is.** Most schemes involve several banks, so a scheme
+  counted as caught at network level may be invisible to any single bank. Detection by scheme
+  should state whether it is measured from the whole network or from one bank's view.
 - **Stage 5: detection effectiveness report.** A one-page report generated from the code: for each
   detection approach (rules, ML, ML with graph features), alert volume at the budget, precision,
   recall, the false positive ratio (false positives per true mule) and the final detection

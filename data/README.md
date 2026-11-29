@@ -211,6 +211,13 @@ The patterns file is a partial record: it covers 3,209 laundering transactions, 
 1,968 (38.01%) are flagged as laundering but sit in no block. The transaction flag, not the
 patterns file, is the label source.
 
+The two groups look like different activity rather than one population split in two. All but one
+of the 3,209 transactions in a block are ACH (the other is Bitcoin), and 655 (20.41%) fall on or
+after 11 September. The 1,968 outside any block span ACH (1,275), Cheque (324), Credit Card (206),
+Cash (108) and Bitcoin (55), none falls on or after 11 September, and only 42 touch an account
+that appears in a block. Results for a laundering pattern therefore describe ACH laundering in
+the first group, not laundering outside any block.
+
 ## Validation
 
 `make validate-data` (also run by `make data`) first checks each file's SHA-256 hash (Table 1)

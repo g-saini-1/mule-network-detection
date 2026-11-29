@@ -15,8 +15,9 @@ validate-data:  ## run validation checks on the raw files
 ingest:  ## ingest the raw transactions into data/interim/ingested_transactions.parquet
 	uv run python -m mule_detection.source.ingest
 
-labels:  ## build account-level mule labels into data/processed
+labels:  ## build the account and transaction labels into data/processed
 	uv run python -m mule_detection.evaluation.account_labels
+	uv run python -m mule_detection.evaluation.transaction_labels
 
 prepare-data:  ## prepare the raw transactions into data/interim/transactions.parquet
 	uv run python -m mule_detection.source.prepare_transactions

@@ -148,11 +148,29 @@ def prepared(*rows):
 
 
 def raw_text(*rows):
-    """Raw transactions from rows, every column as text, for P8 tests; `DEFAULT_ROWS` if none.
+    """Raw transactions from rows, every column as text, for P8 and T tests; `DEFAULT_ROWS` if none.
 
     Only the amounts and currencies, the columns P8 compares, are in the raw file's form; e.g.
-    timestamps and bank IDs are not. Raw rows have no `transaction_id`: a row's ID is its
-    position, so any `transaction_id` in the rows given is dropped.
+    timestamps and bank IDs are not. T2 tests build both the ingested transactions and the pattern
+    rows with it, so both sides render each field the same way. Raw rows have no
+    `transaction_id`: a row's ID is its position, so any `transaction_id` in the rows given is
+    dropped.
     """
     rows = rows or DEFAULT_ROWS
     return frame(*rows)[TRANSACTION_COLUMNS].astype(str)
+
+
+def transaction_labels(*rows):
+    """Transaction labels from (is_laundering, scheme_id, laundering_pattern) tuples.
+
+    IDs run from 0 in the order given; `None` is an empty scheme tag.
+    """
+    flags, scheme_ids, patterns = zip(*rows, strict=True) if rows else ((), (), ())
+    return pd.DataFrame(
+        {
+            "transaction_id": pd.Series(range(len(rows)), dtype="int64"),
+            "is_laundering": pd.Series(flags, dtype="int8"),
+            "scheme_id": pd.Series(scheme_ids, dtype="Int64"),
+            "laundering_pattern": pd.Series(patterns, dtype="string"),
+        }
+    )

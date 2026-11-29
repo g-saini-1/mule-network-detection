@@ -26,6 +26,7 @@ paths:
   processed: data/processed
   manifest: data/raw/manifest.json
   labels: data/processed/account_labels.parquet
+  transaction_labels: data/processed/transaction_labels.parquet
   ingested_transactions: data/interim/ingested_transactions.parquet
   prepared_transactions: data/interim/transactions.parquet
 

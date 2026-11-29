@@ -30,9 +30,10 @@ plan and evaluation approach are in `scope_and_rationale.md`.
 - **Stage 1 (data understanding) is closed:** merged to `main` and tagged `v0.1`.
 - **Stage 2 (rules baseline) is in progress** on `stage-2-rules`. The package is organised by
   bounded context (`docs/solution_architecture.md`, Domain model). Transaction preparation rules
-  P1 to P8 are built (`docs/transaction_preparation_guide.md`), with data contracts for typed
-  and prepared transactions, and `make prepare-data` publishes
-  `data/interim/transactions.parquet` (write, audit, publish). The transaction labels T1 to T3
+  P1 to P8 are built (`docs/transaction_preparation_guide.md`), with P1 applied once at
+  ingestion: `make ingest` publishes `data/interim/ingested_transactions.parquet` and
+  `make prepare-data` publishes `data/interim/transactions.parquet` (both write, audit, publish),
+  with data contracts for ingested, typed and prepared transactions. The transaction labels T1 to T3
   (`docs/transaction_labelling_guide.md`) are specified but not built; the rules engine follows.
   Stage 2 notes are in `docs/backlog.md`.
 - **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
@@ -46,10 +47,11 @@ plan and evaluation approach are in `scope_and_rationale.md`.
 
 ```bash
 make setup          # install dependencies (uv sync)
-make data           # download the HI-Small files into data/raw (skipping unchanged files), then validate
+make data           # download the HI-Small files into data/raw (skipping unchanged files), validate, then ingest
 make validate-data  # run validation checks on the raw files only
+make ingest         # ingest the raw transactions into data/interim/ingested_transactions.parquet
 make labels         # build account-level mule labels into data/processed/account_labels.parquet
-make prepare-data   # prepare the raw transactions into data/interim/transactions.parquet
+make prepare-data   # prepare the ingested transactions into data/interim/transactions.parquet
 make test           # run the test suite
 make lint           # ruff check on src and tests
 make format         # ruff format src and tests in place

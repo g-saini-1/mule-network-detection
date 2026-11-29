@@ -173,7 +173,9 @@ Table 2. Personas used in this project.
   text doesn't restate a figure or another section.
 - **The tech lead reviews code as an industry team would,** to the standard of a production
   codebase and to recognised practice (Google's code review guide, PEP 8, *Architecture Patterns
-  with Python*, Fowler's refactorings, Google's ML Test Score). It reviews in order of importance
+  with Python*, Fowler's refactorings, Google's ML Test Score). It reviews only the change under
+  review: code added or modified, and tests added, changed or removed with it. Code that was there
+  before is out of scope unless the change alters how it behaves. It reviews in order of importance
   (design, functionality, complexity, tests, naming, comments, style), checks the code against the
   solution architecture and the tests against `docs/test_strategy.md` (e.g. no behaviour tested
   by both a unit test and a component test), grades each finding as blocking or a suggestion, and

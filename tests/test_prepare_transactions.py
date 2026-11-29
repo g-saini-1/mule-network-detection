@@ -124,7 +124,7 @@ def test_pipeline_rejects_input_that_breaks_the_typed_transactions_contract():
 # --- P8 -------------------------------------------------------------------------------------------
 
 
-def test_p8_pipeline_output_meets_its_contract_and_matches_the_raw_file():
+def test_p8_pipeline_output_meets_its_contract_and_matches_the_ingested_transactions():
     tx, accounts = pipeline_input()
     output = prepare_transactions(tx, accounts, currency=SETTINGS).transactions
     _check_output(output, tx[load.TRANSACTION_COLUMNS].astype(str))
@@ -135,46 +135,48 @@ def test_p8_output_that_breaks_its_contract_fails():
         _check_output(prepared().assign(is_laundering=0), raw_text())
 
 
-def test_p8_rows_are_matched_to_the_raw_file_by_transaction_id_not_position():
-    # In time order, ID 1 comes first; its raw row is the second.
+def test_p8_rows_are_matched_to_the_ingested_transactions_by_transaction_id_not_position():
+    # In time order, ID 1 comes first; its ingested row is the second.
     output = prepared(
         txn(transaction_id=1, timestamp=T1, amount_paid=200.0),
         txn(transaction_id=0, timestamp=T2, amount_paid=100.0),
     )
-    raw_rows = raw_text(txn(amount_paid=100.0), txn(amount_paid=200.0))
-    _check_output(output, raw_rows)
+    ingested_rows = raw_text(txn(amount_paid=100.0), txn(amount_paid=200.0))
+    _check_output(output, ingested_rows)
 
 
 @pytest.mark.parametrize(
-    ("output", "raw_rows", "message"),
+    ("output", "ingested_rows", "message"),
     [
         pytest.param(
             prepared(txn(transaction_id=0)),
             raw_text(),
             "found 1 row for 2 rows, e.g. no row at position 1",
-            id="a raw row with no prepared row",
+            id="an ingested row with no prepared row",
         ),
         pytest.param(
             prepared(),
             raw_text(txn()),
             "found 2 rows for 1 row, e.g. ID 1 at position 1",
-            id="a prepared row with no raw row",
+            id="a prepared row with no ingested row",
         ),
         pytest.param(
             prepared(txn(transaction_id=0), txn(transaction_id=2, timestamp=T2)),
             raw_text(),
             "found 2 rows for 2 rows, e.g. ID 2 at position 1",
-            id="an ID outside the raw rows",
+            id="an ID outside the ingested rows",
         ),
     ],
 )
-def test_p8_output_without_exactly_one_row_per_raw_row_fails(output, raw_rows, message):
+def test_p8_output_without_exactly_one_row_per_ingested_transaction_fails(
+    output, ingested_rows, message
+):
     with pytest.raises(ValueError, match=re.escape(message)):
-        _check_output(output, raw_rows)
+        _check_output(output, ingested_rows)
 
 
 @pytest.mark.parametrize(
-    ("column", "raw_value"),
+    ("column", "ingested_value"),
     [
         pytest.param("amount_paid", "101.0", id="amount paid"),
         pytest.param("payment_currency", "Euro", id="payment currency"),
@@ -182,12 +184,12 @@ def test_p8_output_without_exactly_one_row_per_raw_row_fails(output, raw_rows, m
         pytest.param("receiving_currency", "Euro", id="receiving currency"),
     ],
 )
-def test_p8_a_value_different_from_the_raw_file_fails(column, raw_value):
-    raw_rows = raw_text()
-    raw_rows.loc[1, column] = raw_value
-    message = f"P8: {column} differs from the raw file in 1 row, e.g. transaction 1"
+def test_p8_a_value_different_from_the_ingested_transaction_fails(column, ingested_value):
+    ingested_rows = raw_text()
+    ingested_rows.loc[1, column] = ingested_value
+    message = f"P8: {column} differs from the ingested transactions in 1 row, e.g. transaction 1"
     with pytest.raises(ValueError, match=re.escape(message)):
-        _check_output(prepared(), raw_rows)
+        _check_output(prepared(), ingested_rows)
 
 
 # --- saving and reading the prepared file ---------------------------------------------------------

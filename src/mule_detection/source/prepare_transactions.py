@@ -1,4 +1,4 @@
-"""Prepare the raw transactions for detection rules.
+"""Prepare the ingested transactions for detection rules.
 
 The rules are in `docs/transaction_preparation_guide.md`; the reasoning is in
 `docs/decisions.md`. Tests in `tests/test_prepare_transactions.py` are named by rule number.
@@ -89,20 +89,23 @@ def _sort_by_time(tx: pd.DataFrame) -> pd.DataFrame:
 # --- P8: output checks ----------------------------------------------------------------------------
 
 
-# The raw columns P8 compares row by row; `main()` reads only these from the raw file.
+# The ingested columns P8 compares row by row.
 _RECONCILED_COLUMNS = ["amount_paid", "payment_currency", "amount_received", "receiving_currency"]
 
 
-def _check_output(prepared: pd.DataFrame, raw: pd.DataFrame) -> None:
-    """P8: fail unless `prepared` meets its contract and matches `raw` row for row.
+def _check_output(prepared: pd.DataFrame, ingested: pd.DataFrame) -> None:
+    """P8: fail unless `prepared` meets its contract and matches `ingested` row for row.
 
-    `raw` is `load.load_raw_transactions()`, all text, with at least `_RECONCILED_COLUMNS`.
-    `transaction_id` must run from 0 to one less than the number of raw rows, once each, and
-    each row's amounts and currencies must equal those of the raw row at that position, exactly.
-    Other columns are not compared, e.g. bank IDs, which P2 unpads, and the columns P3 to P6 add.
-    The raw file is read the same way as by the loader, so a fault in that shared reading, e.g.
-    in `load.TRANSACTION_COLUMNS`, is not caught here but by the header check and the loader
-    tests.
+    `ingested` is the ingested transactions, every field as text as written, in
+    `transaction_id` order, with at least `_RECONCILED_COLUMNS`. `transaction_id` must run from 0
+    to one less than the number of ingested transactions, once each, and each row's amounts and
+    currencies must equal those of its ingested transaction exactly. Other columns are not
+    compared, e.g. bank IDs, which P2 unpads, and the columns P3 to P6 add.
+
+    Rows are compared by position, which relies on the ingested transactions contract's P1 check
+    that row n has `transaction_id` n. The ingested file is read the same way as by
+    `load.load_transactions`, so a fault in the ingested transactions themselves is not caught
+    here but by ingestion's own checks (P1).
     """
     # `inplace=True` stops pandera copying the whole table to check it. The contract does not
     # convert types, so the check never changes `prepared`.
@@ -110,22 +113,24 @@ def _check_output(prepared: pd.DataFrame, raw: pd.DataFrame) -> None:
     # Only the columns compared are sorted, so the sort does not copy the whole table.
     by_id = prepared[["transaction_id", *_RECONCILED_COLUMNS]].sort_values("transaction_id")
     ids = by_id["transaction_id"].to_numpy()
-    expected = np.arange(len(raw))
+    expected = np.arange(len(ingested))
     if not np.array_equal(ids, expected):
         position = _first_difference(ids, expected)
         found = f"ID {ids[position]:,}" if position < len(ids) else "no row"
         raise ValueError(
-            f"P8: transaction IDs must run from 0 to {len(raw) - 1:,}, one per raw row; found "
-            f"{_rows(len(prepared))} for {_rows(len(raw))}, e.g. {found} at position {position:,}"
+            f"P8: transaction IDs must run from 0 to {len(ingested) - 1:,}, one per ingested "
+            f"transaction; found {_rows(len(prepared))} for {_rows(len(ingested))}, e.g. {found} "
+            f"at position {position:,}"
         )
     for column in _RECONCILED_COLUMNS:
         if pd.api.types.is_float_dtype(by_id[column]):
-            differs = by_id[column].to_numpy() != raw[column].astype(float).to_numpy()
+            differs = by_id[column].to_numpy() != ingested[column].astype(float).to_numpy()
         else:
-            differs = by_id[column].astype(str).to_numpy() != raw[column].to_numpy()
+            differs = by_id[column].astype(str).to_numpy() != ingested[column].to_numpy()
         if differs.any():
             raise ValueError(
-                f"P8: {column} differs from the raw file in {_rows(int(differs.sum()))}, "
+                f"P8: {column} differs from the ingested transactions in "
+                f"{_rows(int(differs.sum()))}, "
                 f"e.g. transaction {int(ids[differs][0])}"
             )
 
@@ -236,7 +241,7 @@ def main() -> None:
             load.load_transactions(), load.load_accounts(), currency=currency
         )
         logger.info("P8: checking the output")
-        _check_output(result.transactions, load.load_raw_transactions(columns=_RECONCILED_COLUMNS))
+        _check_output(result.transactions, load.load_ingested_transactions())
         path = _prepared_path()
         logger.info("Publishing %s", path)
         publish(result.transactions, path, audit=load_prepared_transactions)

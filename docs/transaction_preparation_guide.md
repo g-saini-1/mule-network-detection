@@ -9,28 +9,28 @@ The raw transactions file is not ready for detection rules:
 - It holds amounts in several currencies.
 - It does not mark duplicates, self-transfers or own-account transfers.
 
-Each transaction gets its identifier once, at ingestion (P1). Preparation starts from the
-ingested transactions and turns them into one prepared transactions file that the rules engine
-and later stages read. The file holds no ground truth: the laundering flag and scheme tags are in
-the transaction labels ([transaction_labelling_guide.md](transaction_labelling_guide.md)). The
-raw data is described in [data/README.md](../data/README.md), and the reasoning behind each rule
-is in [decisions.md](decisions.md).
+Preparation starts from the ingested transactions (P1) and turns them into one prepared
+transactions file that the rules engine and later stages read. The file holds no ground truth:
+the laundering flag and scheme tags are in the transaction labels
+([transaction_labelling_guide.md](transaction_labelling_guide.md)). The raw data is described in
+[data/README.md](../data/README.md), and the reasoning behind each rule is in
+[decisions.md](decisions.md).
 
 ## Rules
 
 **P1. Transaction ID.** Each transaction gets `transaction_id`, its zero-based row position in
-the raw transactions file (header excluded). It is assigned once, at ingestion, and stored with
-the transaction's fields as written and the raw file's hash, as the ingested transactions
-([solution_architecture.md](solution_architecture.md), Data architecture). Every later step and
-context takes the ID from the ingested transactions. Nothing else assigns one, and a row of the
-patterns file gets one only by matching an ingested transaction
-([transaction_labelling_guide.md](transaction_labelling_guide.md), T2). The raw data has no
-natural key ([data/README.md](../data/README.md), Structure).
+the raw transactions file (header excluded). It is assigned once, at ingestion, which stores
+every field as written, under names given by position (e.g. `from_account` and `to_account`), as
+the ingested transactions ([solution_architecture.md](solution_architecture.md), Data
+architecture). Nothing else assigns an ID. Ingestion fails unless the raw file's hash and row
+count match their expected values, and the ingested transactions have one row per raw row with
+every field non-empty. The raw data has no natural key ([data/README.md](../data/README.md),
+Structure).
 
-**P2. Typed columns.** The ingested transactions keep their `transaction_id`, and their other
-columns are named and typed as `load_transactions()` returns them: parsed
-timestamps, amounts as numbers, the laundering flag as 0 or 1, bank IDs without zero-padding, and
-currencies and payment formats as categories. An account is a bank ID plus an account number
+**P2. Typed columns.** The ingested transactions keep their `transaction_id` and column names,
+and their columns are typed as `load_transactions()` returns them: parsed timestamps, amounts as
+numbers, the laundering flag as 0 or 1, bank IDs without zero-padding, and currencies and payment
+formats as categories. An account is a bank ID plus an account number
 ([account_labelling_guide.md](account_labelling_guide.md), R1), kept as two columns on each side.
 
 **P3. Duplicates.** A transaction whose source columns, apart from the laundering flag, all
@@ -88,5 +88,4 @@ Table 1. Columns in `data/interim/transactions.parquet`.
 `make prepare-data` builds the file, and
 `mule_detection.source.prepare_transactions.load_prepared_transactions()` reads it. The file is
 written only after P8 passes, as set out in [DEVELOPMENT.md](../DEVELOPMENT.md) ("Data", Write,
-audit, publish), and records the hash of the raw file it was built from, taken from the ingested
-transactions ([solution_architecture.md](solution_architecture.md), Data architecture).
+audit, publish).

@@ -73,13 +73,13 @@ The testing approach (test levels, test types, test data and quality gates) is i
   schema (column names, dtypes, nullability and value ranges) and its quality rules. The schema
   is declared with `pandera`, and checked by the producer before writing and by the consumer on
   reading. So far the ingested transactions contract is checked by ingestion (P1), the typed
-  transactions contract when preparation starts, and the prepared transactions contract by P8;
-  the ingested and prepared contracts are checked again on the written file before it is
-  published, and when the file is read.
+  transactions contract when preparation starts, the prepared transactions contract by P8, and
+  the transaction labels contract by T3; the ingested, prepared and transaction labels contracts
+  are checked again on the written file before it is published, and when the file is read.
 - **Write, audit, publish.** A dataset file is written to a temporary file beside its target,
   read back and checked against its contract, then renamed onto the target in one step, so a
   failed run leaves the previous file as it was. So far this applies to ingested and prepared
-  transactions; the account labels file is still written directly.
+  transactions and to transaction labels; the account labels file is still written directly.
 
 ## Reproducibility
 

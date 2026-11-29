@@ -34,8 +34,9 @@ plan and evaluation approach are in `scope_and_rationale.md`.
   ingestion: `make ingest` publishes `data/interim/ingested_transactions.parquet` and
   `make prepare-data` publishes `data/interim/transactions.parquet` (both write, audit, publish),
   with data contracts for ingested, typed and prepared transactions. The transaction labels T1 to T3
-  (`docs/transaction_labelling_guide.md`) are specified but not built; the rules engine follows.
-  Stage 2 notes are in `docs/backlog.md`.
+  (`docs/transaction_labelling_guide.md`) are built, with a data contract, and `make labels`
+  publishes `data/processed/transaction_labels.parquet`; the practitioner review of them, the
+  evaluation harness design and the rules engine follow. Stage 2 notes are in `docs/backlog.md`.
 - **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
   are in `docs/account_labelling_guide.md`. Payment order is ignored because AMLworld's
   timestamps within a scheme don't follow the money, so don't build rules on payment order
@@ -50,7 +51,7 @@ make setup          # install dependencies (uv sync)
 make data           # download the HI-Small files into data/raw (skipping unchanged files), validate, then ingest
 make validate-data  # run validation checks on the raw files only
 make ingest         # ingest the raw transactions into data/interim/ingested_transactions.parquet
-make labels         # build account-level mule labels into data/processed/account_labels.parquet
+make labels         # build the account and transaction labels into data/processed
 make prepare-data   # prepare the ingested transactions into data/interim/transactions.parquet
 make test           # run the test suite
 make lint           # ruff check on src and tests

@@ -9,6 +9,7 @@ accounts file stores them unpadded; `normalise_bank_id` maps both to the unpadde
 `transaction_id` (P1), as set in P2 of `docs/transaction_preparation_guide.md`.
 """
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +20,7 @@ from mule_detection.utils.config import load_config, repo_path
 __all__ = [
     "ACCOUNT_COLUMNS",
     "ACCOUNT_HEADER",
+    "PATTERN_ROW_COLUMNS",
     "SOURCE_HASH_KEY",
     "TIMESTAMP_FORMAT",
     "TRANSACTION_COLUMNS",
@@ -28,6 +30,7 @@ __all__ = [
     "load_accounts",
     "load_ingested_transactions",
     "load_pattern_lines",
+    "load_pattern_rows",
     "load_raw_accounts",
     "load_raw_transactions",
     "load_transactions",
@@ -169,3 +172,45 @@ def load_pattern_lines(path: Path | None = None) -> list[str]:
     """Lines of the laundering patterns file, without line endings."""
     path = path or raw_file("patterns")
     return Path(path).read_text().splitlines()
+
+
+# The line that opens a block in the patterns file; the group is the name after "- ", up to the
+# first ":" if the line has one (T2).
+_PATTERN_BEGIN = re.compile(r"^BEGIN LAUNDERING ATTEMPT - ([^:]+)")
+_PATTERN_END = "END LAUNDERING ATTEMPT"
+PATTERN_ROW_COLUMNS = ["line_number", "block", "laundering_pattern", *TRANSACTION_COLUMNS]
+
+
+def load_pattern_rows(path: Path | None = None) -> pd.DataFrame:
+    """One row per transaction line of the patterns file, with the block it sits in (T2).
+
+    `block` is the block's position in the file, from 1, and `laundering_pattern` is the name after
+    `BEGIN LAUNDERING ATTEMPT - ` on the block's first line, up to the first `:` if the line has
+    one, as written. The transaction's fields are kept as written, named by position as in
+    `TRANSACTION_COLUMNS`. `line_number` is the line in the file, from 1. Blank lines are
+    skipped.
+
+    Raises:
+        ValueError: A transaction line sits outside a block, or has the wrong number of fields.
+    """
+    rows = []
+    block, pattern = 0, None
+    for number, line in enumerate(load_pattern_lines(path), start=1):
+        begin = _PATTERN_BEGIN.match(line)
+        if begin:
+            block, pattern = block + 1, begin.group(1)
+        elif line.startswith(_PATTERN_END):
+            pattern = None
+        elif line.strip():
+            fields = line.split(",")
+            if pattern is None:
+                raise ValueError(f"patterns file line {number} is a transaction outside a block")
+            if len(fields) != len(TRANSACTION_COLUMNS):
+                raise ValueError(
+                    f"patterns file line {number} has {len(fields)} fields, "
+                    f"expected {len(TRANSACTION_COLUMNS)}"
+                )
+            rows.append([number, block, pattern, *fields])
+    return pd.DataFrame(rows, columns=PATTERN_ROW_COLUMNS).astype(
+        {"line_number": "int64", "block": "int64"}
+    )

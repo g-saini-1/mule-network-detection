@@ -89,3 +89,64 @@ def test_p2_columns_are_parsed_to_their_types(tmp_path):
     assert df.loc[0, "amount_paid"] == pytest.approx(3697.34)
     assert df.loc[0, "is_laundering"] == 0
     assert (df.loc[0, "from_bank"], df.loc[0, "to_bank"]) == ("10", "10")
+
+
+# --- patterns file (T2) ---------------------------------------------------------------------------
+
+PATTERN_ROW = ",".join([*GOOD_ROW[:-1], "1"])
+OTHER_ROW = ",".join([*GOOD_ROW[:2], "8000ABC00", *GOOD_ROW[3:-1], "1"])
+
+
+def patterns_file(tmp_path, *lines):
+    """A patterns file in `tmp_path` holding the lines given."""
+    path = tmp_path / "patterns.txt"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def test_t2_pattern_rows_take_their_blocks_position_and_name_with_or_without_a_colon(tmp_path):
+    path = patterns_file(
+        tmp_path,
+        "BEGIN LAUNDERING ATTEMPT - FAN-OUT:  Max 16-degree Fan-Out",
+        PATTERN_ROW,
+        "END LAUNDERING ATTEMPT - FAN-OUT",
+        "",
+        "BEGIN LAUNDERING ATTEMPT - STACK",
+        OTHER_ROW,
+        "END LAUNDERING ATTEMPT - STACK",
+    )
+    rows = load.load_pattern_rows(path)
+    assert rows[["line_number", "block", "laundering_pattern"]].to_dict("records") == [
+        {"line_number": 2, "block": 1, "laundering_pattern": "FAN-OUT"},
+        {"line_number": 6, "block": 2, "laundering_pattern": "STACK"},
+    ]
+
+
+def test_t2_pattern_rows_keep_their_fields_as_written_named_by_position(tmp_path):
+    path = patterns_file(
+        tmp_path, "BEGIN LAUNDERING ATTEMPT - STACK: x", PATTERN_ROW, "END LAUNDERING ATTEMPT"
+    )
+    rows = load.load_pattern_rows(path)
+    assert rows.columns.tolist() == load.PATTERN_ROW_COLUMNS
+    assert rows.loc[0, load.TRANSACTION_COLUMNS].tolist() == PATTERN_ROW.split(",")
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        pytest.param([PATTERN_ROW], id="before any block"),
+        pytest.param(
+            ["BEGIN LAUNDERING ATTEMPT - STACK: x", "END LAUNDERING ATTEMPT", PATTERN_ROW],
+            id="after a block ends",
+        ),
+    ],
+)
+def test_t2_a_transaction_line_outside_a_block_fails(tmp_path, lines):
+    with pytest.raises(ValueError, match=f"line {len(lines)} is a transaction outside a block"):
+        load.load_pattern_rows(patterns_file(tmp_path, *lines))
+
+
+def test_t2_a_transaction_line_with_the_wrong_number_of_fields_fails(tmp_path):
+    path = patterns_file(tmp_path, "BEGIN LAUNDERING ATTEMPT - STACK: x", "a,b,c")
+    with pytest.raises(ValueError, match="line 2 has 3 fields, expected 11"):
+        load.load_pattern_rows(path)

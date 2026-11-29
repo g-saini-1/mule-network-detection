@@ -13,9 +13,9 @@ written in the raw file, 0 or 1.
 
 **T2. Scheme tags.**
 - Each block in the patterns file is one scheme. Its `scheme_id` is the
-block's position in the file, starting at 1, and its `laundering_pattern` is the text between
-`- ` and `:` on the block's `BEGIN LAUNDERING ATTEMPT` line, written as in the file (e.g. `FAN-IN`
-or `CYCLE`).
+block's position in the file, starting at 1, and its `laundering_pattern` is the name after
+`BEGIN LAUNDERING ATTEMPT - ` on the block's first line, up to the first `:` if the line has one,
+written as in the file (e.g. `FAN-IN` or `STACK`).
 - Each row in a block is matched to the ingested transaction whose fields, as written,
 are the same in every field except the laundering flag. That transaction, under its
 `transaction_id` (P1), then takes the block's `scheme_id` and `laundering_pattern`.

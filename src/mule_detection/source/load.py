@@ -30,6 +30,7 @@ __all__ = [
     "normalise_bank_id",
     "raw_file",
     "read_header",
+    "transaction_ids",
 ]
 
 TRANSACTION_HEADER = [
@@ -85,16 +86,25 @@ def normalise_bank_id(banks: pd.Series) -> pd.Series:
 
 
 def load_raw_transactions(
-    path: Path | None = None, *, columns: list[str] | None = None
+    path: Path | None = None, *, columns: list[str] | None = None, as_written: bool = False
 ) -> pd.DataFrame:
     """Transactions with every column as an unparsed string, named by position.
 
     `columns` reads only those columns, by their names in `TRANSACTION_COLUMNS`; all by default.
     They come back in file order, whatever order they are given in, and a name not in
-    `TRANSACTION_COLUMNS` raises a `ValueError`.
+    `TRANSACTION_COLUMNS` raises a `ValueError`. By default, an empty field or text such as `NA`
+    is read as a missing value; with `as_written`, every field comes back exactly as written,
+    e.g. `"NA"` or `""` (P1).
     """
     path = path or raw_file("transactions")
-    return pd.read_csv(path, header=0, names=TRANSACTION_COLUMNS, dtype=str, usecols=columns)
+    return pd.read_csv(
+        path,
+        header=0,
+        names=TRANSACTION_COLUMNS,
+        dtype=str,
+        usecols=columns,
+        na_filter=not as_written,
+    )
 
 
 def load_raw_accounts(path: Path | None = None) -> pd.DataFrame:
@@ -103,7 +113,7 @@ def load_raw_accounts(path: Path | None = None) -> pd.DataFrame:
     return pd.read_csv(path, header=0, names=ACCOUNT_COLUMNS, dtype=str)
 
 
-def _transaction_ids(tx: pd.DataFrame) -> pd.Series:
+def transaction_ids(tx: pd.DataFrame) -> pd.Series:
     """P1: each row's zero-based position in `tx`, which must still be in raw file order."""
     return pd.Series(range(len(tx)), index=tx.index, name="transaction_id", dtype="int64")
 
@@ -116,7 +126,7 @@ def load_transactions(path: Path | None = None) -> pd.DataFrame:
     categories.
     """
     df = load_raw_transactions(path)
-    df.insert(0, "transaction_id", _transaction_ids(df))
+    df.insert(0, "transaction_id", transaction_ids(df))
     df["timestamp"] = pd.to_datetime(df["timestamp"], format=TIMESTAMP_FORMAT)
     for col in ["amount_received", "amount_paid"]:
         df[col] = df[col].astype(float)

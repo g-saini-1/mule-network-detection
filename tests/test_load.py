@@ -27,12 +27,24 @@ def test_load_raw_transactions_reads_only_the_columns_asked_for_in_file_order(tm
     assert df.to_dict("records") == [{"amount_paid": "3697.34", "payment_currency": "US Dollar"}]
 
 
+@pytest.mark.parametrize("written", ["NA", "null", ""])
+def test_p1_load_raw_transactions_as_written_keeps_text_that_looks_missing(tmp_path, written):
+    path = raw_transactions_file(tmp_path, [*GOOD_ROW[:2], written, *GOOD_ROW[3:]])
+    df = load.load_raw_transactions(path, as_written=True)
+    assert df.loc[0, "from_account"] == written
+
+
+def test_load_raw_transactions_by_default_reads_text_that_looks_missing_as_missing(tmp_path):
+    path = raw_transactions_file(tmp_path, [*GOOD_ROW[:2], "NA", *GOOD_ROW[3:]])
+    assert pd.isna(load.load_raw_transactions(path).loc[0, "from_account"])
+
+
 # --- P1 -------------------------------------------------------------------------------------------
 
 
 def test_p1_transaction_id_is_the_row_position_in_file_order():
     tx = pd.DataFrame({"from_account": ["A", "B", "C"]})
-    assert load._transaction_ids(tx).tolist() == [0, 1, 2]
+    assert load.transaction_ids(tx).tolist() == [0, 1, 2]
 
 
 def test_p1_load_transactions_puts_transaction_id_first(tmp_path):

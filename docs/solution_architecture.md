@@ -32,7 +32,7 @@ Table 1. External systems the mule detection system depends on.
 |---|---|---|---|
 | Mule detection application | Batch application | Python, run one job at a time | Ingests and prepares data, builds labels, scores accounts and evaluates the scores |
 | Raw zone | Data store | Files as downloaded | Holds the source files unchanged |
-| Interim zone | Data store | Parquet files | Holds prepared transactions |
+| Interim zone | Data store | Parquet files | Holds ingested transactions and prepared transactions |
 | Processed zone | Data store | Parquet files | Holds account and transaction labels, the temporal split and scores |
 
 Table 2. Containers of the mule detection system.
@@ -45,13 +45,13 @@ design, where it has one, is in its own design document.
 
 | Component | Responsibility | Design |
 |---|---|---|
-| Data ingestion and validation | Download the source files and check hashes, row counts and content | |
-| Transaction preparation | Load typed transactions, apply the preparation rules and write prepared transactions | |
+| Data ingestion and validation | Download the source files, check hashes, row counts and content, and build the ingested transactions: each raw transaction once, with its transaction ID ([transaction_preparation_guide.md](transaction_preparation_guide.md), P1) and the raw file's hash | |
+| Transaction preparation | Type the ingested transactions, apply the preparation rules and write prepared transactions | |
 | Payment rules | Flag self-transfers and own-account transfers, and give both amounts in the base currency ([transaction_preparation_guide.md](transaction_preparation_guide.md), P4 to P6) | |
 | Rules engine | Score accounts with explainable rules | [rules_engine_design.md](rules_engine_design.md) |
 | Feature pipeline | Account, velocity and graph features | |
 | ML model | Train and score the account model | |
-| Ground truth | Build account labels from typed transactions, and transaction labels from typed transactions and the patterns file ([account_labelling_guide.md](account_labelling_guide.md), [transaction_labelling_guide.md](transaction_labelling_guide.md)) | |
+| Ground truth | Build account labels from typed transactions, and transaction labels from the ingested transactions and the patterns file ([account_labelling_guide.md](account_labelling_guide.md), [transaction_labelling_guide.md](transaction_labelling_guide.md)) | |
 | Evaluation harness | Temporal split, metrics at the alert budget, costs, thresholds and stability | [evaluation_harness_design.md](evaluation_harness_design.md) |
 
 Table 3. Components of the mule detection application.
@@ -59,14 +59,15 @@ Table 3. Components of the mule detection application.
 ## Domain model
 
 Each bounded context owns one part of the domain and its terms, and passes data to another
-context only through the datasets in Table 6, or through source data's typed loader. All four contexts run inside the mule detection
+context only through the datasets in Table 6, or through source data's typed loader, which
+types the ingested transactions (P2). All four contexts run inside the mule detection
 application: they are boundaries of meaning and ownership within one container, not separate
 deployments. The data stores are shared and organised by how refined the data is; each dataset
 belongs to the context of the component that builds it (Table 6).
 
 | Context | Responsibility | Components |
 |---|---|---|
-| Source data | Turns the source files into clean, typed records: validated, with a stable transaction ID, duplicates flagged and in time order. It is the anti-corruption layer that keeps the source's quirks out of the other contexts | Data ingestion and validation, transaction preparation |
+| Source data | Turns the source files into clean, typed records: validated, keyed once at ingestion with a stable transaction ID, duplicates flagged and in time order. It is the anti-corruption layer that keeps the source's quirks out of the other contexts | Data ingestion and validation, transaction preparation |
 | Payments | Holds the banking rules about payments, apart from how the source data records them: what kind of transfer each payment is, and its amounts in the base currency | Payment rules |
 | Detection | Scores accounts from prepared transactions | Rules engine, feature pipeline, ML model |
 | Ground truth and evaluation | Records what is known to be laundering, and measures detection against it | Ground truth, evaluation harness |
@@ -93,6 +94,7 @@ The terms below have one meaning across every context.
 | Account | A bank ID plus an account number | [account_labelling_guide.md](account_labelling_guide.md), R1 |
 | Entity | The owner of one or more accounts | [transaction_preparation_guide.md](transaction_preparation_guide.md), P5 |
 | Transaction | One record in the source transactions file, identified by its transaction ID | P1 |
+| Ingested transactions | Every transaction from the raw file, with its fields as written, its transaction ID and the raw file's hash, built once at ingestion | P1 |
 | Payment | The movement of money a transaction records: from a sending account to a receiving account, in a payment currency and a receiving currency | [data/README.md](../data/README.md), Transactions |
 | Self-transfer | A payment from an account to itself | P4 |
 | Own-account transfer | A payment between two accounts of the same entity at the same bank | P5 |
@@ -112,10 +114,14 @@ Table 5. Domain terms and where each is set out.
 
 Figure 2. Arrows show lineage: the datasets each one is built from.
 
-Four principles shape the layers:
+Five principles shape the layers:
 
 - **Immutable raw zone.** Files stay as downloaded and are checked against their expected file
   hashes and row counts ([data/README.md](../data/README.md), Validation).
+- **Keyed once at ingestion, with lineage.** Each raw transaction gets its transaction ID once,
+  when it is ingested, and every later dataset takes it from there. Every derived dataset records
+  the hash of the raw file it was built from, and a process joining datasets checks that the
+  hashes match ([decisions.md](decisions.md), 2026-11-29).
 - **Rebuildable derived layers.** Every interim and processed dataset is rebuilt by script from
   earlier layers and never edited by hand, so the derived layers can be deleted and rebuilt
   without loss.
@@ -130,8 +136,10 @@ data/README.md, with an entity relationship diagram under Structure.
 
 | Dataset | Zone | Contents | Built by | Used by |
 |---|---|---|---|---|
-| Transactions, accounts and patterns | Raw | Source files as downloaded | Data ingestion and validation | Transaction preparation, ground truth |
+| Transactions | Raw | Source file as downloaded | Data ingestion and validation | Data ingestion and validation only |
+| Accounts and patterns | Raw | Source files as downloaded | Data ingestion and validation | Transaction preparation (accounts), ground truth (patterns) |
 | Download manifest | Raw | Record of each download | Data ingestion and validation | Data ingestion and validation |
+| Ingested transactions | Interim | Every raw transaction with its fields as text, its transaction ID and the raw file's hash | Data ingestion and validation | Transaction preparation, ground truth |
 | Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline |
 | Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Evaluation harness |
 | Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Evaluation harness |

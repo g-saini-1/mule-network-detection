@@ -1,28 +1,32 @@
-"""Load the raw HI-Small files into pandas with consistent column names and types.
+"""Load the raw HI-Small files and the ingested transactions into pandas.
 
 The transactions file has two columns both named `Account` (sender, then receiver), so
 columns are named by position rather than by header. Bank codes are zero-padded
 inconsistently in the transactions file (e.g. `010` and `0010` are both bank 10), while the
 accounts file stores them unpadded; `normalise_bank_id` maps both to the unpadded form.
 
-`load_transactions` assigns each transaction its `transaction_id` (P1) and types its columns
-(P2), as set in `docs/transaction_preparation_guide.md`.
+`load_transactions` types the ingested transactions, which already carry their
+`transaction_id` (P1), as set in P2 of `docs/transaction_preparation_guide.md`.
 """
 
 from pathlib import Path
 
 import pandas as pd
 
+from mule_detection.source.ingested_transactions_contract import IngestedTransactionsContract
 from mule_detection.utils.config import load_config, repo_path
 
 __all__ = [
     "ACCOUNT_COLUMNS",
     "ACCOUNT_HEADER",
+    "SOURCE_HASH_KEY",
     "TIMESTAMP_FORMAT",
     "TRANSACTION_COLUMNS",
     "TRANSACTION_HEADER",
     "UNPADDED_BANK_ID",
+    "ingested_path",
     "load_accounts",
+    "load_ingested_transactions",
     "load_pattern_lines",
     "load_raw_accounts",
     "load_raw_transactions",
@@ -30,7 +34,6 @@ __all__ = [
     "normalise_bank_id",
     "raw_file",
     "read_header",
-    "transaction_ids",
 ]
 
 TRANSACTION_HEADER = [
@@ -65,6 +68,8 @@ ACCOUNT_COLUMNS = ["bank_name", "bank_id", "account_number", "entity_id", "entit
 TIMESTAMP_FORMAT = "%Y/%m/%d %H:%M"
 # A bank ID as `normalise_bank_id` returns it: digits without zero-padding, or "0" (P2).
 UNPADDED_BANK_ID = r"^(0|[1-9][0-9]*)\Z"
+# The file-metadata key under which the ingested transactions record the raw file's hash.
+SOURCE_HASH_KEY = "source_sha256"
 
 
 def raw_file(key: str) -> Path:
@@ -113,20 +118,35 @@ def load_raw_accounts(path: Path | None = None) -> pd.DataFrame:
     return pd.read_csv(path, header=0, names=ACCOUNT_COLUMNS, dtype=str)
 
 
-def transaction_ids(tx: pd.DataFrame) -> pd.Series:
-    """P1: each row's zero-based position in `tx`, which must still be in raw file order."""
-    return pd.Series(range(len(tx)), index=tx.index, name="transaction_id", dtype="int64")
+def ingested_path() -> Path:
+    """Absolute path of the ingested transactions file."""
+    return repo_path(load_config("data")["paths"]["ingested_transactions"])
+
+
+def load_ingested_transactions(path: Path | None = None) -> pd.DataFrame:
+    """Read the ingested transactions and check them against their contract.
+
+    The raw file's hash is in the returned frame's `attrs`, under `SOURCE_HASH_KEY`.
+
+    Raises:
+        pandera.errors.SchemaErrors: The file breaks the ingested transactions contract.
+        ValueError: The file does not record the raw file's hash.
+    """
+    ingested = pd.read_parquet(path or ingested_path())
+    IngestedTransactionsContract.validate(ingested, lazy=True, inplace=True)
+    if not ingested.attrs.get(SOURCE_HASH_KEY):
+        raise ValueError("ingested transactions file does not record the raw file's hash")
+    return ingested
 
 
 def load_transactions(path: Path | None = None) -> pd.DataFrame:
-    """P1 and P2: transactions with a `transaction_id` and typed columns.
+    """P2: the ingested transactions with typed columns.
 
-    `transaction_id` is the first column. Timestamps are parsed, amounts are floats, the
-    laundering flag is 0 or 1, bank IDs are unpadded, and currencies and payment formats are
-    categories.
+    `transaction_id` stays the first column, as ingestion assigned it (P1). Timestamps are
+    parsed, amounts are floats, the laundering flag is 0 or 1, bank IDs are unpadded, and
+    currencies and payment formats are categories. `path` is an ingested transactions file.
     """
-    df = load_raw_transactions(path)
-    df.insert(0, "transaction_id", transaction_ids(df))
+    df = load_ingested_transactions(path)
     df["timestamp"] = pd.to_datetime(df["timestamp"], format=TIMESTAMP_FORMAT)
     for col in ["amount_received", "amount_paid"]:
         df[col] = df[col].astype(float)

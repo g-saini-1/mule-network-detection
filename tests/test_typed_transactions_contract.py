@@ -1,7 +1,7 @@
 """Tests for the typed transactions contract, using small hand-built transaction tables."""
 
 import pytest
-from builders import GOOD_ROW, as_loaded, frame, raw_transactions_file, txn
+from builders import GOOD_ROW, as_loaded, frame, ingested_transactions_file, txn
 from contract_checks import broken_rules
 
 from mule_detection.source import load
@@ -18,7 +18,7 @@ def test_p2_valid_typed_transactions_meet_the_contract():
 
 
 def test_p2_the_loader_output_meets_the_contract(tmp_path):
-    tx = load.load_transactions(raw_transactions_file(tmp_path, GOOD_ROW))
+    tx = load.load_transactions(ingested_transactions_file(tmp_path, GOOD_ROW))
     assert broken_rules(Typed, tx) == set()
 
 

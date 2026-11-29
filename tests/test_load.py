@@ -1,8 +1,9 @@
 """Tests for the raw-data loaders, using small hand-built files."""
 
 import pandas as pd
+import pandera.pandas as pa
 import pytest
-from builders import GOOD_ROW, raw_transactions_file
+from builders import GOOD_ROW, SOURCE_HASH, ingested_transactions_file, raw_transactions_file
 
 from mule_detection.source import load
 
@@ -39,18 +40,31 @@ def test_load_raw_transactions_by_default_reads_text_that_looks_missing_as_missi
     assert pd.isna(load.load_raw_transactions(path).loc[0, "from_account"])
 
 
-# --- P1 -------------------------------------------------------------------------------------------
+# --- reading the ingested transactions ------------------------------------------------------------
 
 
-def test_p1_transaction_id_is_the_row_position_in_file_order():
-    tx = pd.DataFrame({"from_account": ["A", "B", "C"]})
-    assert load.transaction_ids(tx).tolist() == [0, 1, 2]
+def test_ingested_transactions_read_back_unchanged_with_the_raw_files_hash(tmp_path):
+    result = load.load_ingested_transactions(ingested_transactions_file(tmp_path, GOOD_ROW))
+    expected = pd.DataFrame([[0, *GOOD_ROW]], columns=["transaction_id", *load.TRANSACTION_COLUMNS])
+    pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+    assert result["transaction_id"].dtype == "int64"
+    assert result.attrs[load.SOURCE_HASH_KEY] == SOURCE_HASH
 
 
-def test_p1_load_transactions_puts_transaction_id_first(tmp_path):
-    df = load.load_transactions(raw_transactions_file(tmp_path, GOOD_ROW, GOOD_ROW))
-    assert df.columns[0] == "transaction_id"
-    assert df["transaction_id"].tolist() == [0, 1]
+def test_reading_ingested_transactions_without_the_raw_files_hash_fails(tmp_path):
+    path = ingested_transactions_file(tmp_path, GOOD_ROW)
+    unrecorded = pd.read_parquet(path)
+    unrecorded.attrs = {}
+    unrecorded.to_parquet(path, index=False)
+    with pytest.raises(ValueError, match="does not record the raw file's hash"):
+        load.load_ingested_transactions(path)
+
+
+def test_reading_ingested_transactions_that_break_the_contract_fails(tmp_path):
+    path = ingested_transactions_file(tmp_path, GOOD_ROW)
+    pd.read_parquet(path).drop(columns="payment_format").to_parquet(path, index=False)
+    with pytest.raises(pa.errors.SchemaErrors, match="payment_format"):
+        load.load_ingested_transactions(path)
 
 
 # --- P2 -------------------------------------------------------------------------------------------
@@ -61,8 +75,16 @@ def test_p2_bank_ids_lose_padding_but_keep_zero():
     assert load.normalise_bank_id(banks).tolist() == ["10", "10", "10", "3208", "0", "0"]
 
 
+def test_p2_the_ingested_transaction_id_is_kept_first(tmp_path):
+    second = [*GOOD_ROW[:2], "8000ABC00", *GOOD_ROW[3:]]
+    df = load.load_transactions(ingested_transactions_file(tmp_path, GOOD_ROW, second))
+    assert df.columns.tolist() == ["transaction_id", *load.TRANSACTION_COLUMNS]
+    assert df["transaction_id"].tolist() == [0, 1]
+    assert df["from_account"].tolist() == ["8000EBD30", "8000ABC00"]
+
+
 def test_p2_columns_are_parsed_to_their_types(tmp_path):
-    df = load.load_transactions(raw_transactions_file(tmp_path, GOOD_ROW))
+    df = load.load_transactions(ingested_transactions_file(tmp_path, GOOD_ROW))
     assert df.loc[0, "timestamp"] == pd.Timestamp("2022-09-01 00:20")
     assert df.loc[0, "amount_paid"] == pytest.approx(3697.34)
     assert df.loc[0, "is_laundering"] == 0

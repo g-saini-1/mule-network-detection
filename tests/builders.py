@@ -2,7 +2,12 @@
 
 import pandas as pd
 
-from mule_detection.source.load import TRANSACTION_COLUMNS, TRANSACTION_HEADER
+from mule_detection.source.ingest import ingest_transactions
+from mule_detection.source.load import (
+    TRANSACTION_COLUMNS,
+    TRANSACTION_HEADER,
+    load_raw_transactions,
+)
 
 # One valid raw transaction row as text, in file column order, for loader and validation tests.
 GOOD_ROW = [
@@ -86,6 +91,18 @@ def raw_transactions_file(tmp_path, *rows):
     path = tmp_path / "trans.csv"
     lines = [",".join(TRANSACTION_HEADER), *(",".join(row) for row in rows)]
     path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+SOURCE_HASH = "a" * 64
+
+
+def ingested_transactions_file(tmp_path, *rows):
+    """An ingested transactions file in `tmp_path`, from the text rows given, as ingestion
+    writes it (P1), with `SOURCE_HASH` as the raw file's hash."""
+    raw = load_raw_transactions(raw_transactions_file(tmp_path, *rows), as_written=True)
+    path = tmp_path / "ingested_transactions.parquet"
+    ingest_transactions(raw, SOURCE_HASH).to_parquet(path, index=False)
     return path
 
 

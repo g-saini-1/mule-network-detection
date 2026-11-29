@@ -3,7 +3,7 @@
 The rules are in `docs/transaction_preparation_guide.md`; the reasoning is in
 `docs/decisions.md`. Tests in `tests/test_prepare_transactions.py` are named by rule number.
 
-- P1 and P2: `load.load_transactions` assigns `transaction_id` and types the columns.
+- P1 and P2: ingestion assigns `transaction_id`, and `load.load_transactions` types the columns.
 - P3: later copies of an earlier transaction are flagged `is_duplicate`.
 - P4 and P5: transfer flags, from `mule_detection.payments.transfers`.
 - P6: amounts in the base currency, from `mule_detection.payments.currency`.

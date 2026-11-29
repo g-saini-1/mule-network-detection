@@ -2,6 +2,7 @@
 
 import pandas as pd
 import pytest
+from builders import ingested_transactions_file
 
 from mule_detection.evaluation.account_labels import (
     LABEL_COLUMNS,
@@ -171,14 +172,14 @@ def test_r1_padded_bank_ids_are_rejected():
 
 def test_r1_padded_bank_ids_are_the_same_account_once_loaded(tmp_path):
     # "010" and "0010" are both bank 10 once loaded, so this account receives and sends.
-    header = ",".join(load.TRANSACTION_HEADER)
-    rows = [
+    lines = [
         "2022/09/01 09:00,001,SRC,010,MULE,5.00,Euro,5.00,Euro,ACH,1",
         "2022/09/01 12:00,0010,MULE,003,DST,5.00,Euro,5.00,Euro,ACH,1",
     ]
-    path = tmp_path / "trans.csv"
-    path.write_text("\n".join([header, *rows]) + "\n")
-    labels = build_account_labels(load.load_transactions(path))
+    rows = [line.split(",") for line in lines]
+    labels = build_account_labels(
+        load.load_transactions(ingested_transactions_file(tmp_path, *rows))
+    )
     assert label_of(labels, "10", "MULE")["is_mule"]
 
 

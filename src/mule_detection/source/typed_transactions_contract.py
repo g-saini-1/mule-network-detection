@@ -1,9 +1,9 @@
 """Data contract for typed transactions, the input to transaction preparation.
 
-Produced by `load.load_transactions` (P1, P2) and relied on by preparation, whose payment rules
-(P4 to P6) depend on it, e.g. P5 matches no account if bank IDs are zero-padded. Checked when
-`prepare_transactions` starts. Contracts are described in DEVELOPMENT.md ("Data"); tests are in
-`tests/test_typed_transactions_contract.py`.
+Produced by `load.load_transactions` (P2, on the ingested transactions) and relied on by
+preparation, whose payment rules (P4 to P6) depend on it, e.g. P5 matches no account if bank IDs
+are zero-padded. Checked when `prepare_transactions` starts. Contracts are described in
+DEVELOPMENT.md ("Data"); tests are in `tests/test_typed_transactions_contract.py`.
 """
 
 import numpy as np

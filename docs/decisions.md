@@ -453,3 +453,106 @@ rules as worded at the time; R4 now states the order-ignored rule.*
   and anything joining datasets checks they match. P1 stays numbered P1 in the transaction
   preparation guide. This supersedes the choice not to adopt lineage metadata (2026-11-28, "Write, audit, then
   publish the prepared transactions file").
+
+## 2026-11-30: Detection evaluation: use the days after 10 September only to see outcomes
+
+- **Context:** Detection evaluation needs a temporal split, so that each detector is tuned and
+  tested on separate periods, and every stage is compared on the same periods. The temporal data
+  analysis (`docs/temporal_data_analysis.md`, question 1) asks whether the days after 10
+  September should be used. Normal activity stops after 10 September. The 8 days after it hold
+  1,108 transactions, 655 of them laundering, and are not a realistic evaluation period
+  (`data/README.md`, Key characteristics). 208 of the 1,003 mules become mules in those days. An
+  account is labelled a mule once it has both received and sent laundering money (R4, R5), so
+  whether it counts as a mule depends on whether the labels can see past 10 September.
+- **Options considered:** leave the days out entirely; use them only to see outcomes; make them
+  the test period.
+- **Decision and rationale:** Use them only to see outcomes. No observation point falls after 10
+  September and detection never sees those days, but the label for an account scored earlier may
+  come from them. This keeps the later mules as true positives and rewards early detection, as a
+  bank learns of a mule after it decides on an account. Leaving the days out would label accounts
+  already in a scheme as non-mules, and testing on them would give results no bank could match,
+  with laundering 56.5% to 72.7% of each day's transactions. The outcome window is set with the
+  observation points, with the same length for every period.
+- **Amended 2026-11-30:** The benefit above was overstated. With the one-day outcome window chosen
+  later ("observe accounts each day at 00:00 with a one-day outcome window"), no outcome window
+  reaches past 10 September, so the later mules are not used and the days after 10 September are
+  not used at all. The decision stands, since detection still sees only days of normal activity.
+
+## 2026-11-30: Detection evaluation: divide 1 to 10 September into training, validation and test periods of 5, 2 and 3 days
+
+- **Context:** The temporal data analysis (`docs/temporal_data_analysis.md`, question 2) asks how
+  the 10 days of normal activity should be divided between the training, validation and test
+  periods. The candidates, their figures and the principles behind the choice are in the
+  detection evaluation design (Temporal split).
+- **Options considered:** periods of 6, 2 and 2 days; 5, 2 and 3 days; 4, 3 and 3 days.
+- **Decision and rationale:** Periods of 5, 2 and 3 days: training from Thursday 1 to Monday 5
+  September, validation from Tuesday 6 to Wednesday 7, and test from Thursday 8 to Saturday 10.
+  The division rests on the number of mules in each period rather than a fixed ratio such as
+  80/20, because mules are rare. It gives the test period the most accounts becoming mules (335)
+  while keeping training (231) and validation (229) close to each other. These counts are a
+  stand-in until the observation points and outcome window are set; if those change them much, the
+  division is revisited.
+
+## 2026-11-30: Detection evaluation: keep the periods' mix of weekdays and weekends as it falls
+
+- **Context:** The temporal data analysis (`docs/temporal_data_analysis.md`, question 3) asks
+  whether each period should have a comparable mix of weekdays and weekends, since weekends have
+  lower volume and a higher laundering share. Under the 5, 2 and 3 day periods, training holds two
+  weekend days, validation none and test one.
+- **Options considered:** accept the mix and report it; rebalance the periods by interleaving
+  days; make the rules insensitive to the weekly pattern.
+- **Decision and rationale:** Accept the mix and report each period's weekend days with its results.
+  Balancing would need interleaved days, which breaks the time order the split relies on, and the
+  effect is smaller than it looks, because detection looks back over all earlier days at an
+  observation point. Making the rules insensitive to the weekly pattern, e.g. with ratios or
+  thresholds relative to each day, is a choice about how each rule is built, so it is left to the
+  rules engine design (detection evaluation design, Temporal split).
+
+## 2026-11-30: Detection evaluation: count as actual mules the accounts that become mules within the outcome window
+
+- **Context:** The temporal data analysis (`docs/temporal_data_analysis.md`, question 4) asks how
+  much history an account needs before its observation point. That depends first on which accounts
+  count as actual mules at an observation point, the accounts detection's alerts are checked
+  against.
+- **Options considered:** accounts that became mules before the observation point; accounts that
+  become mules within the outcome window after it; either.
+- **Decision and rationale:** Accounts that become mules within the outcome window after the
+  observation point. Each period's precision and recall are then measured against its own mules,
+  where the other options would mix in laundering done in earlier periods, and alerting a mule
+  before it finishes its first receive-and-send counts as a true positive. An account already a
+  mule at the observation point is not an actual mule there; its treatment is settled with the
+  history each account needs (detection evaluation design, Temporal split).
+
+## 2026-11-30: Detection evaluation: observe accounts each day at 00:00 with a one-day outcome window
+
+- **Context:** How much history an account needs (temporal data analysis, question 4) depends on
+  when observation points fall and how long the outcome window is. A training or validation
+  outcome window must stay within its own period, so tuning is never judged on outcomes from test
+  days; validation has two days, so the window is at most two days. The window has the same length
+  for every period, and no observation point can fall at 1 September, 00:00, which has no history.
+- **Options considered:** one observation point per period with a two-day window; daily
+  observation points with a one-day window; daily observation points with a two-day window.
+- **Decision and rationale:** Daily observation points at 00:00 from 2 to 10 September, each with
+  a one-day outcome window. This mirrors a bank's nightly monitoring run, counts every mule from 2
+  to 10 September exactly once in the period in which it becomes a mule, and uses every day of
+  normal activity; the alert budget applies to each day's run. The two-day daily windows count the
+  same mule at two observation points, and one point per period leaves days unused. The candidates
+  and their figures are in the detection evaluation design (Temporal split).
+
+## 2026-11-30: Detection evaluation: assess accounts with at least one transaction before the observation point
+
+- **Context:** The temporal data analysis (`docs/temporal_data_analysis.md`, question 4) asks how
+  much history an account must have before its observation point. With daily observation points
+  and actual mules counted within a one-day outcome window, two choices remain: how much history
+  an account needs to be assessed, and how accounts already mules at the observation point are
+  treated.
+- **Options considered:** for history, at least one transaction, no minimum, or a longer minimum
+  such as a day; for accounts already mules, keep them in detection's ranking but out of precision
+  and recall, remove them before ranking, or count them as actual non-mules.
+- **Decision and rationale:** Assess accounts with at least one transaction before the observation
+  point; an account not yet seen does not exist to a bank, and a longer minimum would leave out new
+  accounts that rules aimed at early activity are meant to catch. Keep accounts already mules in
+  detection's ranking, since removing them would mean detection reads the ground truth, but leave
+  them out of precision and recall and report alerts on them separately, so detection is not
+  penalised for alerting genuine mules. Actual mules without history are reported separately. The
+  figures are in the detection evaluation design (Temporal split).

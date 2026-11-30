@@ -9,7 +9,7 @@ explainable rules. Where it sits in the system, its inputs and its outputs are i
 ![Figure 1. Internal design of the rules engine, with its inputs and outputs](figures/rules_engine_design.svg)
 
 Figure 1. The parts follow a typical transaction monitoring design, trimmed to what AMLworld
-supports. Account labels are never an input: only the evaluation harness reads them.
+supports. Account labels are never an input: only detection evaluation reads them.
 
 | Part | Responsibility | Project equivalent |
 |---|---|---|

@@ -52,7 +52,7 @@ design, where it has one, is in its own design document.
 | Feature pipeline | Account, velocity and graph features | |
 | ML model | Train and score the account model | |
 | Ground truth | Build account labels from typed transactions, and transaction labels from the ingested transactions and the patterns file ([account_labelling_guide.md](account_labelling_guide.md), [transaction_labelling_guide.md](transaction_labelling_guide.md)) | |
-| Evaluation harness | Temporal split, metrics at the alert budget, costs, thresholds and stability | [evaluation_harness_design.md](evaluation_harness_design.md) |
+| Detection evaluation | Temporal split, metrics at the alert budget, costs, thresholds and stability | [detection_evaluation_design.md](detection_evaluation_design.md) |
 
 Table 3. Components of the mule detection application.
 
@@ -70,7 +70,7 @@ belongs to the context of the component that builds it (Table 6).
 | Source data | Turns the source files into clean, typed records: validated, keyed once at ingestion with a stable transaction ID, duplicates flagged and in time order. It is the anti-corruption layer that keeps the source's quirks out of the other contexts | Data ingestion and validation, transaction preparation |
 | Payments | Holds the banking rules about payments, apart from how the source data records them: what kind of transfer each payment is, and its amounts in the base currency | Payment rules |
 | Detection | Scores accounts from prepared transactions | Rules engine, feature pipeline, ML model |
-| Ground truth and evaluation | Records what is known to be laundering, and measures detection against it | Ground truth, evaluation harness |
+| Ground truth and evaluation | Records what is known to be laundering, and measures detection against it | Ground truth, detection evaluation |
 
 Table 4. Bounded contexts and the components in each.
 
@@ -80,8 +80,8 @@ Figure 1. The bounded contexts and the flows between them.
 
 Three rules govern how the contexts relate ([decisions.md](decisions.md), 2026-11-27):
 
-- **Detection never reads ground truth.** No flow runs from ground truth to detection; only the
-  evaluation harness reads the labels.
+- **Detection never reads ground truth.** No flow runs from ground truth to detection; only
+  detection evaluation reads the labels.
 - **Source data uses payments, never the reverse.** Transaction preparation applies the payment
   rules, and the payment rules depend on no other context.
 - **Detection takes only scoring times from evaluation.** The temporal split sets when each
@@ -103,7 +103,7 @@ The terms below have one meaning across every context.
 | Mule | An account that receives at least one laundering payment and sends at least one | R4 |
 | Scheme | One laundering attempt in the patterns file | [transaction_labelling_guide.md](transaction_labelling_guide.md), T2 |
 | Laundering pattern | The shape a scheme's payments take between accounts, e.g. fan-in or cycle, as named by AMLworld ([Altman et al., 2023](https://arxiv.org/abs/2306.16424), Section 3.2) | T2 |
-| Scoring time | The time an account is scored at; detection sees only transactions before it | [evaluation_harness_design.md](evaluation_harness_design.md) |
+| Scoring time | The time an account is scored at; detection sees only transactions before it | [detection_evaluation_design.md](detection_evaluation_design.md) |
 | Alert budget | The fixed number of alerts, K, at which the alert queue is cut | [scope_and_rationale.md](../scope_and_rationale.md) Section 5 |
 
 Table 5. Domain terms and where each is set out.
@@ -141,10 +141,10 @@ data/README.md, with an entity relationship diagram under Structure.
 | Download manifest | Raw | Record of each download | Data ingestion and validation | Data ingestion and validation |
 | Ingested transactions | Interim | Every raw transaction with its fields as text, its transaction ID and the raw file's hash | Data ingestion and validation | Transaction preparation, ground truth |
 | Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline |
-| Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Evaluation harness |
-| Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Evaluation harness |
-| Temporal split | Processed | Each account's period (train, validation or test) and its scoring time | Evaluation harness | Rules engine, ML model, evaluation harness |
-| Rule scores | Processed | For each account and period: the rules that fired, the values that triggered them, and the account's rank against the alert budget | Rules engine | Evaluation harness |
+| Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Detection evaluation |
+| Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Detection evaluation |
+| Temporal split | Processed | Each account's period (train, validation or test) and its scoring time | Detection evaluation | Rules engine, ML model, detection evaluation |
+| Rule scores | Processed | For each account and period: the rules that fired, the values that triggered them, and the account's rank against the alert budget | Rules engine | Detection evaluation |
 
 Table 6. Datasets: what each holds, which component builds it and which use it.
 

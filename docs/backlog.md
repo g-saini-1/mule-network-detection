@@ -52,24 +52,26 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   features must precede.
 - **Stage 2: a "no scheme" group in detection effectiveness by laundering pattern.** 38.01% of
   laundering transactions sit in no scheme (`data/README.md`, Patterns). Reporting only the
-  eight named patterns would hide whether the rules catch them, so the evaluation harness design
+  eight named patterns would hide whether the rules catch them, so the detection evaluation design
   should give them a group of their own.
 - **Stage 2: measure detection by scheme as well as by account.** `scheme_id` makes it possible
   to ask whether each scheme was caught at all, e.g. at least one of its accounts alerted. Find a
   public source on how banks measure detection at network or case level before it shapes the
-  evaluation harness design.
+  detection evaluation design.
 - **Stage 2: patterns the mule label cannot measure.** Fan-in and fan-out hub accounts only
   receive or only send, so R4 does not label them mules, and some schemes contain no mule at all.
   Measured only through mule labels, those patterns would look poorly detected because of the
-  label, not the rules. The harness design should say which patterns the mule label can measure,
-  and report the schemes with no mule for each pattern.
+  label, not the rules. The detection evaluation design should say which patterns the mule label
+  can measure, and report the schemes with no mule for each pattern.
 - **Stage 2: fragment schemes and schemes across the split.** Some schemes have only one or two
   transactions, too few to show their pattern, and some have payments on both sides of the
-  temporal split. The harness design should decide how fragment schemes count, how a scheme is
-  assigned to a period, and show each pattern's results with the number of schemes behind them.
+  temporal split. The detection evaluation design should decide how fragment schemes count, how a
+  scheme is assigned to a period, and show each pattern's results with the number of schemes
+  behind them.
 - **Stage 2: lineage of both label files.** The transaction labels record the raw transactions
   file's hash but not the patterns file's, and the account labels record no hash. Record both
-  before the harness joins the label files, so it can check they come from the same inputs.
+  before detection evaluation joins the label files, so it can check they come from the same
+  inputs.
 - **Stage 3: simulator artefacts.** ACH, Wire, Reinvestment and cross-currency signals are cleaner
   than real behaviour is likely to be; compare model performance with and without payment format
   and currency features.

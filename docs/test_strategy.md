@@ -28,7 +28,7 @@ synthetic public data.
   - **End-to-end tests** check only that the whole system runs from ingested files to
     evaluation output.
 - **Risk-based focus.** Most testing effort goes where failure would cost most: the account
-  labels, leakage across the scoring time, and the temporal split.
+  labels, leakage across the observation point, and the temporal split.
 - **Traceable.** Every test names the rule or risk it covers.
 
 ## Test levels
@@ -55,7 +55,7 @@ Table 1. Test levels by C4 view.
 | Static analysis | Formatting, lint and types |
 | Regression | Every test runs on every change |
 | Data contract | Datasets passed between bounded contexts, against their data contracts ([DEVELOPMENT.md](../DEVELOPMENT.md), "Data") |
-| Leakage and point-in-time | Payments at or after the scoring time never change a feature or rule value, checked with property-based tests |
+| Leakage and point-in-time | Payments at or after the observation point never change a feature or rule value, checked with property-based tests |
 | Machine learning | Data, model and infrastructure tests, following Google's ML Test Score rubric |
 
 Table 2. Test types.

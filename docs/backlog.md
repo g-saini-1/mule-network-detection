@@ -34,9 +34,9 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   remaining days are mostly laundering, so the temporal split must not use them as a realistic
   test period (see `data/README.md`, Key characteristics).
 - **Stage 2: when accounts are scored.** Labels can be built as at any point in time
-  (`docs/account_labelling_guide.md`, R6). Decide one scoring time rule for every account, mules
-  and non-mules alike; giving only mules a cut-off would let a model learn from how much history
-  each class has rather than from behaviour.
+  (`docs/account_labelling_guide.md`, R6). Decide one observation point rule for every account,
+  mules and non-mules alike; giving only mules a cut-off would let a model learn from how much
+  history each class has rather than from behaviour.
 - **Stage 2: split by owner.** 637 of the 945 entities that own a mule account also own non-mule
   accounts, so a split by account could put one owner on both sides; consider splitting by owner.
 - **Stage 2: write the rules in SQL.** Express each rule as a SQL query over the transactions, run
@@ -53,7 +53,8 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
 - **Stage 2: a "no scheme" group in detection effectiveness by laundering pattern.** 38.01% of
   laundering transactions sit in no scheme (`data/README.md`, Patterns). Reporting only the
   eight named patterns would hide whether the rules catch them, so the detection evaluation design
-  should give them a group of their own.
+  should give them a group of their own. At account level the group is small: only 2 to 11 actual
+  mules per period have laundering only outside a scheme (detection evaluation design, Table 4).
 - **Stage 2: measure detection by scheme as well as by account.** `scheme_id` makes it possible
   to ask whether each scheme was caught at all, e.g. at least one of its accounts alerted. Find a
   public source on how banks measure detection at network or case level before it shapes the

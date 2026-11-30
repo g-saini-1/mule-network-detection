@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 440" role="img" aria-label="Context map of the mule detection system. AMLworld HI-Small files enter the source data context, where data ingestion and validation feed transaction preparation, which uses the payment rules of the payments context: transfer type flags and base currency amounts. Prepared transactions go to the detection context: the rules engine, the feature pipeline and the ML model. Source data also passes ingested and typed transactions and the patterns file to the ground truth and evaluation context, where ground truth, the account and transaction labels, feeds the detection evaluation. Detection's scores go to the detection evaluation. The evaluation context sends scoring times to detection, tunes on the validation period only and scores the test period once. No flow goes from ground truth to detection. Bank-only data sits outside the project.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 440" role="img" aria-label="Context map of the mule detection system. AMLworld HI-Small files enter the source data context, where data ingestion and validation feed transaction preparation, which uses the payment rules of the payments context: transfer type flags and base currency amounts. Prepared transactions go to the detection context: the rules engine, the feature pipeline and the ML model. Source data also passes ingested and typed transactions and the patterns file to the ground truth and evaluation context, where ground truth, the account and transaction labels, feeds the detection evaluation. Detection's scores go to the detection evaluation. The evaluation context sends observation points to detection, tunes on the validation period only and scores the test period once. No flow goes from ground truth to detection. Bank-only data sits outside the project.">
   <style>
     svg { --bg: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c4cad5; --accent: #0d6b62; }
     @media (prefers-color-scheme: dark) {
@@ -32,9 +32,9 @@
   <path class="flow" d="M300 60 V10 H966 V118" marker-end="url(#a1)"/>
   <text class="flow-l" x="630" y="4" text-anchor="middle">ingested and typed transactions, patterns file</text>
 
-  <!-- Scoring times and tuning, from evaluation to detection -->
+  <!-- Observation points and tuning, from evaluation to detection -->
   <path class="loop" d="M898.5 60 V40 H693.5 V58" marker-end="url(#a2)"/>
-  <text class="loop-l" x="796" y="32" text-anchor="middle">scoring times; tuning on validation only; test scored once</text>
+  <text class="loop-l" x="796" y="32" text-anchor="middle">observation points; tuning on validation only; test scored once</text>
 
   <!-- Context frames -->
   <rect class="grp" x="16" y="60" width="150" height="292" rx="6"/>

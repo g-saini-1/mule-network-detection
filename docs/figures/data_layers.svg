@@ -70,7 +70,7 @@
   <text class="s" x="831" y="220" text-anchor="middle">mule label per account</text>
   <rect class="box" x="751" y="252" width="160" height="62" rx="4"/>
   <text class="t" x="831" y="278" text-anchor="middle">Temporal split</text>
-  <text class="s" x="831" y="296" text-anchor="middle">split and scoring time</text>
+  <text class="s" x="831" y="296" text-anchor="middle">split and observation point</text>
   <rect class="box" x="751" y="328" width="160" height="62" rx="4"/>
   <text class="t" x="831" y="354" text-anchor="middle">Rule scores</text>
   <text class="s" x="831" y="372" text-anchor="middle">rule hits and rank</text>

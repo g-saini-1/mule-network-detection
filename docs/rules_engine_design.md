@@ -13,8 +13,8 @@ supports. Account labels are never an input: only detection evaluation reads the
 
 | Part | Responsibility | Project equivalent |
 |---|---|---|
-| Run controller | Sets the scoring time and lookback windows for a run | Scoring times from the temporal split |
-| Window aggregation | Computes per-account values over each window, from transactions before the scoring time | Pure rule functions that take an `as_at` time ([DEVELOPMENT.md](../DEVELOPMENT.md), Code) |
+| Run controller | Sets the observation point and lookback windows for a run | Observation points from the temporal split |
+| Window aggregation | Computes per-account values over each window, from transactions before the observation point | Pure rule functions that take an `as_at` time ([DEVELOPMENT.md](../DEVELOPMENT.md), Code) |
 | Population filter | Restricts each rule to the accounts it is meant for | e.g. account age from the first observed transaction, since AMLworld has no opening date |
 | Rule evaluator | Applies thresholds and AND/OR logic, and keeps the values that triggered each hit | 3 to 5 account-level rules, with parameters in `configs/*.yaml` |
 | Alert consolidation | Merges several rule hits on one account into one alert | One row per account per period |

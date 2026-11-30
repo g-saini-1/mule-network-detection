@@ -36,7 +36,7 @@ plan and evaluation approach are in `scope_and_rationale.md`.
   with data contracts for ingested, typed and prepared transactions. The transaction labels T1 to T3
   (`docs/transaction_labelling_guide.md`) are built, with a data contract, and `make labels`
   publishes `data/processed/transaction_labels.parquet`; the practitioner review of them, the
-  evaluation harness design and the rules engine follow. Stage 2 notes are in `docs/backlog.md`.
+  detection evaluation design and the rules engine follow. Stage 2 notes are in `docs/backlog.md`.
 - **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
   are in `docs/account_labelling_guide.md`. Payment order is ignored because AMLworld's
   timestamps within a scheme don't follow the money, so don't build rules on payment order
@@ -87,8 +87,7 @@ make check          # format check, lint, type check and tests (what CI runs)
   `configs/*.yaml`, read with `mule_detection.utils.config.load_config()` and resolved with
   `repo_path()`.
 - **Data access:** datasets are downloaded only through `src/mule_detection/source/download.py`.
-- **Notebooks** follow the stages: `01_eda`, `02_rules_baseline`, `03_ml_model`,
-  `04_graph_features`, `05_validation`.
+- **Notebooks** are named after what they analyse.
 - **Reports:** each stage adds `reports/stageN_<name>.md` (contents set in `WORKFLOW.md`), linked
   from the README's stage table.
   `model_card.md` and `business_case.md` are written in Stage 5 from actual run output.
@@ -106,8 +105,10 @@ make check          # format check, lint, type check and tests (what CI runs)
 | `docs/decisions.md` | Why each decision was made, with options considered; history kept as written |
 | `docs/backlog.md` | Parked ideas and open questions for later stages |
 | `docs/solution_architecture.md` | How the system's containers, components, bounded contexts and data layers fit together |
-| `docs/<component>_design.md` | The internal design of one component, e.g. `rules_engine_design.md`, `evaluation_harness_design.md` |
+| `docs/<component>_design.md` | The internal design of one component, e.g. `rules_engine_design.md`, `detection_evaluation_design.md` |
 | `docs/test_strategy.md` | Test approach: principles, test levels by C4 view, test types, test data, quality gates |
+| `docs/temporal_data_analysis.md` | How transactions, laundering and mules are spread over time, and the questions this raises for the temporal split |
+| `docs/glossary.md` | Terms with one meaning across the project, and their definitions |
 | `WORKFLOW.md` | The steps each stage follows, from branch to release tag |
 | `DEVELOPMENT.md` | Coding, testing, data and reproducibility standards |
 | `reports/stageN_*.md` | What each stage found and what it means next; links for detail |

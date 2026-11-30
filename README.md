@@ -67,12 +67,14 @@ The exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb);
 | Explanation | [docs/bank_detection_architecture.md](docs/bank_detection_architecture.md) | How a bank detects mule accounts, and what the dataset covers (start here) |
 | Explanation | [docs/solution_architecture.md](docs/solution_architecture.md) | How this project's parts, bounded contexts and data layers fit together |
 | Explanation | [docs/rules_engine_design.md](docs/rules_engine_design.md) | The internal design of the rules engine |
-| Explanation | [docs/evaluation_harness_design.md](docs/evaluation_harness_design.md) | How the evaluation harness backtests detection: point-in-time scoring, tuning kept apart from testing, champion and challenger |
+| Explanation | [docs/detection_evaluation_design.md](docs/detection_evaluation_design.md) | How detection evaluation backtests the detectors: point-in-time scoring, tuning kept apart from testing, champion and challenger |
 | Explanation | [docs/domain_primer.md](docs/domain_primer.md) | Fraud, scams, money laundering and mules explained |
 | Explanation | [docs/currency_conversion_guide.md](docs/currency_conversion_guide.md) | Why amounts in different currencies are converted to one base currency, and the limits of the approach |
 | Plan and records | [scope_and_rationale.md](scope_and_rationale.md) | Rationale, stage plan and evaluation approach, fixed at the start |
+| Analysis | [docs/temporal_data_analysis.md](docs/temporal_data_analysis.md) | How transactions, laundering and mules are spread over the 18 days, and the questions this raises for the temporal split |
 | Plan and records | [docs/decisions.md](docs/decisions.md) | Data and modelling decisions, with the options considered and why |
 | Plan and records | [docs/backlog.md](docs/backlog.md) | Parked ideas and open questions for later stages |
+| Reference | [docs/glossary.md](docs/glossary.md) | Terms with one meaning across the project, and their definitions |
 | Reference | [data/README.md](data/README.md) | Dataset source, structure, validation and limitations |
 | Reference | [docs/account_labelling_guide.md](docs/account_labelling_guide.md) | How each account gets its mule label: rules R1 to R7, label columns and counts |
 | Reference | [docs/transaction_preparation_guide.md](docs/transaction_preparation_guide.md) | How raw transactions are prepared for detection: rules P1 to P8 and the prepared columns |

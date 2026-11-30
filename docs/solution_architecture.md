@@ -59,11 +59,11 @@ Table 3. Components of the mule detection application.
 ## Domain model
 
 Each bounded context owns one part of the domain and its terms, and passes data to another
-context only through the datasets in Table 6, or through source data's typed loader, which
+context only through the datasets in Table 5, or through source data's typed loader, which
 types the ingested transactions (P2). All four contexts run inside the mule detection
 application: they are boundaries of meaning and ownership within one container, not separate
 deployments. The data stores are shared and organised by how refined the data is; each dataset
-belongs to the context of the component that builds it (Table 6).
+belongs to the context of the component that builds it (Table 5).
 
 | Context | Responsibility | Components |
 |---|---|---|
@@ -84,29 +84,10 @@ Three rules govern how the contexts relate ([decisions.md](decisions.md), 2026-1
   detection evaluation reads the labels.
 - **Source data uses payments, never the reverse.** Transaction preparation applies the payment
   rules, and the payment rules depend on no other context.
-- **Detection takes only scoring times from evaluation.** The temporal split sets when each
+- **Detection takes only observation points from evaluation.** The temporal split sets when each
   account is scored; the labels stay in evaluation.
 
-The terms below have one meaning across every context.
-
-| Term | Meaning | Set out in |
-|---|---|---|
-| Account | A bank ID plus an account number | [account_labelling_guide.md](account_labelling_guide.md), R1 |
-| Entity | The owner of one or more accounts | [transaction_preparation_guide.md](transaction_preparation_guide.md), P5 |
-| Transaction | One record in the source transactions file, identified by its transaction ID | P1 |
-| Ingested transactions | Every transaction from the raw file, with its fields as written, its transaction ID and the raw file's hash, built once at ingestion | P1 |
-| Payment | The movement of money a transaction records: from a sending account to a receiving account, in a payment currency and a receiving currency | [data/README.md](../data/README.md), Transactions |
-| Self-transfer | A payment from an account to itself | P4 |
-| Own-account transfer | A payment between two accounts of the same entity at the same bank | P5 |
-| Base currency | The one currency every amount is also given in | [currency_conversion_guide.md](currency_conversion_guide.md) |
-| Laundering payment | A payment whose transaction has a laundering flag of 1 | R2 |
-| Mule | An account that receives at least one laundering payment and sends at least one | R4 |
-| Scheme | One laundering attempt in the patterns file | [transaction_labelling_guide.md](transaction_labelling_guide.md), T2 |
-| Laundering pattern | The shape a scheme's payments take between accounts, e.g. fan-in or cycle, as named by AMLworld ([Altman et al., 2023](https://arxiv.org/abs/2306.16424), Section 3.2) | T2 |
-| Scoring time | The time an account is scored at; detection sees only transactions before it | [detection_evaluation_design.md](detection_evaluation_design.md) |
-| Alert budget | The fixed number of alerts, K, at which the alert queue is cut | [scope_and_rationale.md](../scope_and_rationale.md) Section 5 |
-
-Table 5. Domain terms and where each is set out.
+The terms used across every context, and their meanings, are in [glossary.md](glossary.md).
 
 ## Data architecture
 
@@ -143,10 +124,10 @@ data/README.md, with an entity relationship diagram under Structure.
 | Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline |
 | Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Detection evaluation |
 | Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Detection evaluation |
-| Temporal split | Processed | Each account's period (train, validation or test) and its scoring time | Detection evaluation | Rules engine, ML model, detection evaluation |
+| Temporal split | Processed | Each account's period (train, validation or test) and its observation point | Detection evaluation | Rules engine, ML model, detection evaluation |
 | Rule scores | Processed | For each account and period: the rules that fired, the values that triggered them, and the account's rank against the alert budget | Rules engine | Detection evaluation |
 
-Table 6. Datasets: what each holds, which component builds it and which use it.
+Table 5. Datasets: what each holds, which component builds it and which use it.
 
 ## Cross-cutting concerns
 
@@ -159,7 +140,7 @@ Table 6. Datasets: what each holds, which component builds it and which use it.
 | Data security and licence | No data or credentials committed; credentials stay at `~/.kaggle/access_token` | [scope_and_rationale.md](../scope_and_rationale.md) Section 4 |
 | Change control | A branch per stage, reviews before merge, and a decision log | [WORKFLOW.md](../WORKFLOW.md) |
 
-Table 7. Cross-cutting concerns and where each is set out.
+Table 6. Cross-cutting concerns and where each is set out.
 
 ## Architecture decisions
 

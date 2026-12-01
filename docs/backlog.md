@@ -54,7 +54,7 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   laundering transactions sit in no scheme (`data/README.md`, Patterns). Reporting only the
   eight named patterns would hide whether the rules catch them, so the detection evaluation design
   should give them a group of their own. At account level the group is small: only 2 to 11 actual
-  mules per period have laundering only outside a scheme (detection evaluation design, Table 4).
+  mules per period have laundering only outside a scheme.
 - **Stage 2: measure detection by scheme as well as by account.** `scheme_id` makes it possible
   to ask whether each scheme was caught at all, e.g. at least one of its accounts alerted. Find a
   public source on how banks measure detection at network or case level before it shapes the

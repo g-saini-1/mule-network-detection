@@ -44,45 +44,70 @@ account, in a payment currency and a receiving currency.
 which accounts are mules and when each became one. Detection never sees it; only detection
 evaluation uses it.
 
-**Alert.** An account that detection flags for investigation.
-
-**Alert budget.** The fixed number of alerts, K, at which the alert queue is cut.
-
 **Labels.** The records of the ground truth: the account labels say which accounts are mules and
 when each became one, and the transaction labels say which transactions are laundering payments.
 
-**Actual mule.** An account the ground truth shows to be a mule at the time being assessed.
+**Detector.** A component that scores accounts to find mules, e.g. the rules engine or the ML
+model.
 
-**Actual non-mule.** An account the ground truth does not show to be a mule at the time being
-assessed. It is not necessarily legitimate: it may send or receive laundering payments without
-doing both.
+**Training.** Learning a model's parameters from past data. The rules are not trained.
 
-**True positive.** An actual mule that detection alerted: a correct alert.
+**Tuning.** Choosing a detector's rule thresholds or model settings to give the best results.
 
-**False positive.** An actual non-mule that detection alerted.
+**Backtesting.** Running a detector over past data to measure how it would have performed.
 
-**Missed mule.** An actual mule that detection did not alert.
+**Temporal split.** The division of the data by date into a training, a validation and a test
+period, so that a detector is trained and tuned on different days from those it is tested on.
 
-**True negative.** An actual non-mule that detection did not alert.
+**Training period.** The earliest period, the data a detector is built from: a model is trained on
+it, and the rules are designed on it.
+
+**Validation period.** The middle period, where a detector is tuned: its rule thresholds or model
+settings are chosen.
+
+**Test period.** The latest period, where the final detector, fixed, runs once for its reported
+results.
+
+**Observation point.** The point in time at which accounts are assessed; a detector sees only
+transactions before it.
+
+**Observation window.** The time before an observation point whose transactions a detector uses.
+
+**Assessed account.** An account with at least one transaction before an observation point.
+
+**Score.** The value a detector gives each assessed account at an observation point.
+
+**Alert budget.** The fixed number of accounts, K, a detector may alert at each observation point.
+
+**Alert.** An assessed account whose score is among the highest at an observation point, up to the
+alert budget.
+
+**Outcome window.** The time after an observation point in which an account becoming a mule makes
+it an actual mule.
+
+**Actual mule.** An assessed account that becomes a mule within the outcome window after an
+observation point.
+
+**Actual non-mule.** An assessed account that does not become a mule within the outcome window
+after an observation point. It is not necessarily legitimate: it may send or receive laundering
+payments without doing both.
+
+**Account already a mule.** An assessed account that became a mule before an observation point. A
+detector still scores it.
+
+**True positive.** An actual mule that a detector alerted: a correct alert.
+
+**False positive.** An actual non-mule that a detector alerted.
+
+**Missed mule.** An actual mule that a detector did not alert.
+
+**True negative.** An actual non-mule that a detector did not alert.
+
+**Alert outcome.** Whether an alert was a true positive or a false positive.
 
 **Precision.** The share of alerts that are true positives.
 
-**Recall.** The share of actual mules that detection alerted.
+**Recall.** The share of actual mules that a detector alerted.
 
-**Temporal split.** The division of the data by date into a training, a validation and a test
-period, so that detection is tuned and tested on different days.
-
-**Training period.** The earliest period, where a model learns from history.
-
-**Validation period.** The middle period, where rule thresholds and model settings are tuned and
-compared.
-
-**Test period.** The latest period, scored once for each stage's reported result.
-
-**Observation point.** The point in time at which an account is assessed; detection sees only
-transactions before it.
-
-**Observation window.** The time before an observation point whose transactions detection uses.
-
-**Outcome window.** The time after an observation point from which an account's label is
-decided, using the ground truth.
+**Performance metrics.** The measures by which a detector is evaluated: precision and recall at the
+alert budget, PR-AUC and expected cost, with accuracy and ROC-AUC as secondary measures.

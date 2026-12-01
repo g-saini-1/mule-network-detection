@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 942 330" role="img" aria-label="Timeline of the temporal split over 1 to 18 September 2022. Training covers 1 to 5 September, validation 6 and 7, and test 8 to 10; the days after 10 September are not used. Observation points fall at 00:00 each day from 2 to 10 September. In the example at 00:00 on 8 September, the observation window covers every transaction before it, from 1 September, and the one-day outcome window covers 8 September.">
+  <style>
+    svg { --bg: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c4cad5; --accent: #0d6b62; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #1a202a; --fg: #e4e8ef; --muted: #9aa4b5; --line: #3a4352; --accent: #5cc8b8; }
+    }
+    .bg { fill: var(--bg); }
+    text { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; }
+    .box { fill: var(--bg); stroke: var(--fg); stroke-width: 1.3; }
+    .box.none { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
+    .t { font-size: 13px; font-weight: 600; fill: var(--fg); }
+    .none-t { fill: var(--muted); }
+    .s { font-size: 11px; fill: var(--muted); }
+    .day { font-size: 10px; fill: var(--muted); }
+    .wkend { font-size: 10px; font-weight: 700; fill: var(--fg); }
+    .grid { stroke: var(--line); stroke-width: 1; }
+    .point { fill: var(--fg); }
+    .flow { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+    .acc { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+    .acc-l { font-size: 11px; font-weight: 600; fill: var(--accent); }
+    .ah { fill: var(--fg); }
+    .ah-acc { fill: var(--accent); }
+    .lbl { font-size: 12px; font-weight: 600; fill: var(--muted); }
+  </style>
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-acc" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="942" height="330"/>
+
+  <!-- Day columns: day d spans x = 130 + (d - 1) * 42 to 130 + d * 42 -->
+  <g>
+    <line class="grid" x1="130" y1="30" x2="130" y2="182"/>
+    <line class="grid" x1="340" y1="30" x2="340" y2="182"/>
+    <line class="grid" x1="424" y1="30" x2="424" y2="182"/>
+    <line class="grid" x1="550" y1="30" x2="550" y2="182"/>
+    <line class="grid" x1="886" y1="30" x2="886" y2="182"/>
+  </g>
+
+  <!-- Periods -->
+  <text class="lbl" x="18" y="58">Periods</text>
+  <rect class="box" x="132" y="36" width="206" height="36" rx="4"/>
+  <text class="t" x="235" y="59" text-anchor="middle">Training</text>
+  <rect class="box" x="342" y="36" width="80" height="36" rx="4"/>
+  <text class="t" x="382" y="59" text-anchor="middle">Validation</text>
+  <rect class="box" x="426" y="36" width="122" height="36" rx="4"/>
+  <text class="t" x="487" y="59" text-anchor="middle">Test</text>
+  <rect class="box none" x="552" y="36" width="332" height="36" rx="4"/>
+  <text class="t none-t" x="718" y="59" text-anchor="middle">Not used: normal activity has stopped</text>
+
+  <!-- Days -->
+  <text class="lbl" x="18" y="94">Dates,</text>
+  <text class="lbl" x="18" y="109">Sep 2022</text>
+  <g text-anchor="middle">
+    <text class="day" x="151" y="94">Thu</text><text class="day" x="151" y="107">1</text>
+    <text class="day" x="193" y="94">Fri</text><text class="day" x="193" y="107">2</text>
+    <text class="wkend" x="235" y="94">Sat</text><text class="wkend" x="235" y="107">3</text>
+    <text class="wkend" x="277" y="94">Sun</text><text class="wkend" x="277" y="107">4</text>
+    <text class="day" x="319" y="94">Mon</text><text class="day" x="319" y="107">5</text>
+    <text class="day" x="361" y="94">Tue</text><text class="day" x="361" y="107">6</text>
+    <text class="day" x="403" y="94">Wed</text><text class="day" x="403" y="107">7</text>
+    <text class="day" x="445" y="94">Thu</text><text class="day" x="445" y="107">8</text>
+    <text class="day" x="487" y="94">Fri</text><text class="day" x="487" y="107">9</text>
+    <text class="wkend" x="529" y="94">Sat</text><text class="wkend" x="529" y="107">10</text>
+    <text class="wkend" x="571" y="94">Sun</text><text class="wkend" x="571" y="107">11</text>
+    <text class="day" x="613" y="94">Mon</text><text class="day" x="613" y="107">12</text>
+    <text class="day" x="655" y="94">Tue</text><text class="day" x="655" y="107">13</text>
+    <text class="day" x="697" y="94">Wed</text><text class="day" x="697" y="107">14</text>
+    <text class="day" x="739" y="94">Thu</text><text class="day" x="739" y="107">15</text>
+    <text class="day" x="781" y="94">Fri</text><text class="day" x="781" y="107">16</text>
+    <text class="wkend" x="823" y="94">Sat</text><text class="wkend" x="823" y="107">17</text>
+    <text class="wkend" x="865" y="94">Sun</text><text class="wkend" x="865" y="107">18</text>
+  </g>
+
+  <!-- Observation points: 00:00 on 2 to 10 September -->
+  <text class="lbl" x="18" y="160">Observation</text>
+  <text class="lbl" x="18" y="175">points</text>
+  <g>
+    <path class="point" d="M172 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M214 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M256 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M298 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M340 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M382 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M424 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M466 150 l6 12 l-12 0 z"/>
+    <path class="point" d="M508 150 l6 12 l-12 0 z"/>
+  </g>
+  <text class="s" x="760" y="160" text-anchor="middle">00:00 each day, 2 to 10 September;</text>
+  <text class="s" x="760" y="174" text-anchor="middle">none on 1 September, which has no history</text>
+
+  <!-- Example: the observation point at 00:00 on 8 September -->
+  <text class="lbl" x="18" y="225">Example:</text>
+  <text class="lbl" x="18" y="240">8 September</text>
+  <line class="acc" x1="424" y1="196" x2="424" y2="282" stroke-dasharray="4 3"/>
+  <path class="flow" d="M418 228 H134" marker-end="url(#a1)"/>
+  <text class="s" x="276" y="220" text-anchor="middle">observation window: every earlier transaction,</text>
+  <text class="s" x="276" y="246" text-anchor="middle">which a detector uses to score accounts</text>
+  <path class="acc" d="M428 222 V232 H462 V222"/>
+  <text class="acc-l" x="476" y="223">outcome window: one day, 8 September;</text>
+  <text class="acc-l" x="476" y="238">accounts becoming mules in it are actual mules</text>
+  <text class="acc-l" x="424" y="300" text-anchor="middle">observation point, 00:00</text>
+</svg>

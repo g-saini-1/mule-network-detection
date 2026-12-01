@@ -17,6 +17,9 @@ Entries from "Key transactions once at ingestion" (2026-11-29) onwards name no c
 (e.g. functions, `make` targets or file paths); they refer to rules, components and datasets by
 name. Earlier entries are kept as written.
 
+From 2026-12-01, titles name the decision without its values; values go in the decision and
+rationale. Earlier titles are kept as written.
+
 ## 2026-10-24: Strip zero-padding from bank IDs
 
 - **Context:** The transactions file pads bank codes inconsistently: `010` and `0010` both appear
@@ -556,3 +559,34 @@ rules as worded at the time; R4 now states the order-ignored rule.*
   them out of precision and recall and report alerts on them separately, so detection is not
   penalised for alerting genuine mules. Actual mules without history are reported separately. The
   figures are in the detection evaluation design (Temporal split).
+
+## 2026-12-01: Detection evaluation: apply the alert budget in evaluation, not in each detector
+
+- **Context:** The detection evaluation design places alert selection in evaluation, while the
+  rules engine design ("Prioritisation") and the solution architecture ("Rule scores") have the
+  rules engine both rank accounts and cut them at the budget. Scoring, giving each account a value,
+  and prioritisation, ordering accounts by it and cutting at the budget, are separate steps. In a
+  bank the budget is an operational setting, reviewed against investigation capacity, and applied
+  where the alert queue is managed.
+- **Options considered:** evaluation applies the budget to every detector's scores; each detector
+  applies it.
+- **Decision and rationale:** Evaluation applies it. A detector outputs a score for each assessed
+  account. The rules engine keeps the rule that turns rule hits into a score, and its
+  "Prioritisation" part becomes "Scoring". Evaluation orders the accounts by score and cuts them at
+  the budget, so every detector is cut the same way, and evaluation can try several budgets on the
+  same scores to show how performance changes with investigation capacity. The rules engine design
+  and the solution architecture change to match.
+
+## 2026-12-01: Detection evaluation: set the alert budget from the validation period's actual mules
+
+- **Context:** The alert budget sets the workload at which precision and recall are measured, and
+  should sit near the number of actual mules at an observation point. The alert budget analysis
+  counts actual mules at the training and validation observation points only, so the test period
+  has no influence on the budget. They rise from 26 on 2 September to 120 on 7 September. The
+  figures are in the detection evaluation design (Alert budget).
+- **Options considered:** the median over all six points (74); the mean over the validation points
+  (114.5); the last point (120).
+- **Decision and rationale:** 115 accounts at each observation point, the mean over the validation
+  points rounded: these are the most recent days before the test period, as a bank sizes capacity
+  on recent volume, and two days give a firmer basis than one. Half and double the budget, 58 and
+  230, are also reported, to show how results change with workload.

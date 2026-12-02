@@ -1,7 +1,7 @@
 [project]
 name = "mule-detection"
 version = "0.1.0"
-description = "Money mule account detection on synthetic AML data (self-directed learning project)."
+description = "Money mule account detection on synthetic AML data (self-directed project)."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

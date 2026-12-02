@@ -26,7 +26,7 @@
       "Bash(make labels)",
       "Bash(uv add *)",
       "Bash(uv remove *)",
-      "Bash(uv lock *)",
+      "Bash(uv lock *)"
     ],
     "deny": [
       "Bash(pip install *)",

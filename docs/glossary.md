@@ -75,9 +75,11 @@ transactions before it.
 
 **Assessed account.** An account with at least one transaction before an observation point.
 
-**Score.** The value a detector gives each assessed account at an observation point.
+**Score.** The value a detector gives each assessed account at an observation point. It may be
+empty, meaning the detector does not flag the account.
 
-**Alert budget.** The fixed number of accounts, K, a detector may alert at each observation point.
+**Alert budget.** The fixed number of accounts, K, alerted at each observation point. Detection
+evaluation applies it to every detector's scores.
 
 **Alert.** An assessed account whose score is among the highest at an observation point, up to the
 alert budget.
@@ -110,4 +112,4 @@ detector still scores it.
 **Recall.** The share of actual mules that a detector alerted.
 
 **Performance metrics.** The measures by which a detector is evaluated: precision and recall at the
-alert budget, PR-AUC and expected cost, with accuracy and ROC-AUC as secondary measures.
+alert budget and PR-AUC, with accuracy and ROC-AUC as secondary measures.

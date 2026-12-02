@@ -1,13 +1,28 @@
 # How a bank detects mule accounts, and what AMLworld covers
 
 A generic picture of how a bank turns payments into mule alerts and decisions, and which parts of
-it the IBM AMLworld data used in this project actually stands in for. Terms such as mule
-account, the laundering cycle and suspicious matter reports are defined in
-[domain_primer.md](domain_primer.md).
+it the IBM AMLworld data used in this project actually stands in for. Terms such as money mule
+and suspicious matter report are defined in [glossary.md](glossary.md).
 
 The architecture is a simplified, typical layout drawn from public descriptions of bank fraud
 and financial-crime operations. It is not any specific bank's system, and it is not compliance
 guidance.
+
+## The laundering cycle
+
+Money laundering is commonly described in three stages
+([FATF](https://www.fatf-gafi.org/en/pages/frequently-asked-questions.html)):
+
+1. **Placement:** the proceeds of crime enter the financial system.
+2. **Layering:** the money is moved through a series of transactions to distance it from its
+   source.
+3. **Integration:** the money re-enters the legitimate economy, e.g. as property or business
+   investment.
+
+Money mules move the proceeds between accounts, putting distance between the criminals and the
+crime
+([AUSTRAC](https://www.austrac.gov.au/business/how-comply-guidance-and-resources/guidance-resources/combating-exploitation-international-students-money-mules)),
+which is the layering that a bank's transfer data shows.
 
 ## The detection pipeline
 
@@ -15,7 +30,7 @@ Data flows left to right, from raw sources to a decision on an account. The loop
 bottom is what makes the system learn: confirmed outcomes become the labels that future rules
 and models are tuned on.
 
-![Figure 1. A bank's mule detection pipeline, marked by what AMLworld covers](figures/detection_pipeline.svg)
+![Figure 1. A bank's mule detection pipeline, marked by what AMLworld covers](../figures/detection_pipeline.svg)
 
 Figure 1. Only three boxes have AMLworld equivalents: payments, accounts and owners, and
 confirmed labels. The project builds the middle of the pipeline (features, graph, rules, ML,
@@ -43,7 +58,7 @@ validation) from them; everything about investigation and intervention is outsid
 ## Where AMLworld resembles a bank
 
 AMLworld provides the raw material at the two ends of the pipeline, payments in and labels out,
-and nothing in between. Details of each file are in [data/README.md](../data/README.md).
+and nothing in between. Details of each file are in [data/README.md](../../data/README.md).
 
 | Bank component | AMLworld equivalent | Main difference |
 |---|---|---|
@@ -62,7 +77,7 @@ AMLworld shows payments between all banks. A real bank sees its own customers' a
 full, and for a payment to or from another bank only the counterparty's account number.
 Payments between two other banks are invisible to it.
 
-![Figure 2. One laundering chain seen in AMLworld and from a single bank](figures/one_bank_view.svg)
+![Figure 2. One laundering chain seen in AMLworld and from a single bank](../figures/one_bank_view.svg)
 
 Figure 2. The red chain A1 → B1 → B2 → A2 is one laundering scheme. In AMLworld every hop is
 visible. Bank A sees money leave A1 for B1 and arrive at A2 from B2, but not the hop inside

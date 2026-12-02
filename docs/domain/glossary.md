@@ -5,6 +5,20 @@ problem to how detection is measured, and within each group each term builds on 
 
 ## Money laundering and mules
 
+**Fraud.** Dishonestly obtaining a gain or benefit, or causing a loss, by deception or other means
+([Commonwealth Fraud and Corruption Control Framework](https://www.counterfraud.gov.au/library/framework-2024/fraud-and-corruption-guidance)).
+
+**Scam.** Deceiving someone into handing over their money or personal information
+([ACMA](https://www.acma.gov.au/phone-scams)).
+
+**Money laundering.** Processing the proceeds of crime to disguise their illegal origin
+([FATF](https://www.fatf-gafi.org/en/pages/frequently-asked-questions.html)).
+
+**Money mule.** A person who moves illegally acquired money on behalf of someone else, putting
+distance between the criminals and the crime
+([AUSTRAC](https://www.austrac.gov.au/business/how-comply-guidance-and-resources/guidance-resources/combating-exploitation-international-students-money-mules)).
+The project's mule label is given to an account, not a person (see Mule).
+
 **Laundering payment.** A payment whose transaction has a laundering flag of 1.
 
 **Mule.** An account that receives at least one laundering payment and sends at least one.
@@ -17,6 +31,10 @@ as named by the AMLworld dataset.
 **Typology.** A method of laundering, as financial crime bodies use the term, e.g. money mule
 activity. It is not a laundering pattern: the project targets one typology, money mule activity,
 and measures detection by laundering pattern within it.
+
+**Suspicious matter report.** The report a business regulated by AUSTRAC must submit when it
+suspects a customer or transaction is linked to crime, e.g. money laundering
+([AUSTRAC](https://www.austrac.gov.au/glossary/suspicious-matter-report-smr)).
 
 ## Accounts and transactions
 

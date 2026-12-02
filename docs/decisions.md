@@ -590,3 +590,43 @@ rules as worded at the time; R4 now states the order-ignored rule.*
   points rounded: these are the most recent days before the test period, as a bank sizes capacity
   on recent volume, and two days give a firmer basis than one. Half and double the budget, 58 and
   230, are also reported, to show how results change with workload.
+
+## 2026-12-01: Detection evaluation: pool a period's observation points for precision and recall
+
+- **Context:** Each period has several daily observation points, so precision and recall at each
+  point must be combined into one figure per period.
+- **Options considered:** pool the counts (true positives, alerts, actual mules) over the period's
+  points, then divide; average the daily precision and recall.
+- **Decision and rationale:** Pool them. Every actual mule counts once, the rates agree with the
+  counts reported beside them, and no quiet day can swing the result; averaging gives a quiet day
+  with few mules as much weight as a busy one, and a day without actual mules has no recall. The
+  value at each observation point is reported beside the pooled one, to show the variation pooling
+  hides. The detection evaluation design (Performance metrics) has the comparison.
+
+## 2026-12-01: Detection evaluation: work out PR-AUC and ROC-AUC at each observation point
+
+- **Context:** PR-AUC and ROC-AUC rank accounts by score, and each period has several daily
+  observation points.
+- **Options considered:** rank all of a period's account scores together; rank them at each
+  observation point and average over the period. For PR-AUC, average precision or the trapezoid
+  form.
+- **Decision and rationale:** Work them out at each observation point and average over the period,
+  since alerts are chosen within an observation point and a detector never compares scores from
+  different days. PR-AUC is worked out as average precision, since the trapezoid form overstates
+  the area. Accounts with an empty score are ranked last, all tied. The detection evaluation design
+  (Performance metrics) has the comparison.
+
+## 2026-12-01: Detection evaluation: set the assessed accounts in evaluation and give them to every detector
+
+- **Context:** Every detector must score the same accounts at each observation point to be
+  compared like for like. The solution architecture gave the temporal split as one period and
+  observation point per account, while the detection evaluation design scores every assessed
+  account at every daily observation point.
+- **Options considered:** detection evaluation works out the assessed accounts and publishes them
+  for detectors to score; each detector works out its own, and evaluation checks them.
+- **Decision and rationale:** Detection evaluation works them out from the prepared transactions,
+  the same data detectors see, and publishes them; every detector scores exactly those accounts,
+  so detectors cannot quietly differ. Assessed accounts come from transactions, not the ground
+  truth, so detectors may read them. Detection evaluation becomes a reader of the prepared
+  transactions for this purpose only. The temporal split becomes one row per observation point,
+  and the solution architecture changes to match.

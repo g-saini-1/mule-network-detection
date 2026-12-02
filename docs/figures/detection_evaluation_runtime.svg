@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 942 470" role="img" aria-label="Sequence of the three runs. Detection evaluation sets the temporal split and stores the observation points. The detector reads the observation points, scores the assessed accounts at each observation point in the detection run, and stores its scores. Detection evaluation reads the scores and the labels, carries out the evaluation run, and stores the results with the code version and input hashes. The detection and evaluation runs repeat on the validation period while a detector is tuned, and run once on the test period.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 942 470" role="img" aria-label="Sequence of the three runs. Detection evaluation sets the temporal split and stores the observation points and assessed accounts. The detector reads them, scores the assessed accounts at each observation point in the detection run, and stores its scores. Detection evaluation reads the scores and the labels, carries out the evaluation run, and stores the results with the code version and input hashes. The detection and evaluation runs repeat on the validation period while a detector is tuned, and run once on the test period.">
   <style>
     svg { --bg: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c4cad5; --accent: #0d6b62; }
     @media (prefers-color-scheme: dark) {
@@ -39,7 +39,8 @@
   <rect class="act" x="170" y="74" width="160" height="34" rx="4"/>
   <text class="t" x="250" y="96" text-anchor="middle">1. Temporal split</text>
   <line class="flow" x1="330" y1="98" x2="518" y2="98" marker-end="url(#a1)"/>
-  <text class="flow-l" x="424" y="90" text-anchor="middle">observation points</text>
+  <text class="flow-l" x="424" y="77" text-anchor="middle">observation points,</text>
+  <text class="flow-l" x="424" y="90" text-anchor="middle">assessed accounts</text>
 
   <!-- Repeated block: validation loop, test once -->
   <rect class="loop" x="140" y="128" width="760" height="300" rx="6"/>
@@ -47,8 +48,9 @@
   <text class="loop-l" x="152" y="146">Repeated on the validation period while a detector is tuned; run once on the test period</text>
 
   <!-- 2. Detection run -->
-  <line class="flow" x1="522" y1="174" x2="710" y2="174" marker-end="url(#a1)"/>
-  <text class="flow-l" x="616" y="166" text-anchor="middle">observation points</text>
+  <line class="flow" x1="522" y1="180" x2="710" y2="180" marker-end="url(#a1)"/>
+  <text class="flow-l" x="616" y="162" text-anchor="middle">observation points,</text>
+  <text class="flow-l" x="616" y="175" text-anchor="middle">assessed accounts</text>
   <rect class="act" x="710" y="188" width="160" height="50" rx="4"/>
   <text class="t" x="790" y="208" text-anchor="middle">2. Detection run</text>
   <text class="s" x="790" y="226" text-anchor="middle">score assessed accounts</text>

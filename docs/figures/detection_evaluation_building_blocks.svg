@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" role="img" aria-label="Building blocks of detection evaluation. The temporal split sets the periods, observation points and outcome windows, and gives the detector the observation points. Assessed accounts are passed to the actual mule lookup, which also reads the account labels, and to alert selection, which receives the detector's scores and alerts the highest scores up to the alert budget. Alert outcomes checks the alerts against the actual mules. Its results go to the performance metrics and, with the transaction labels, to laundering pattern attribution. Both feed the result record, which produces the results: performance metrics by period and detection effectiveness by laundering pattern, with the code version and input hashes.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" role="img" aria-label="Building blocks of detection evaluation. The temporal split sets the periods, observation points and outcome windows, and gives the detector the observation points; the assessed accounts are also given to the detector, which scores them. Assessed accounts are passed to the actual mule lookup, which also reads the account labels, and to alert selection, which receives the detector's scores and alerts the highest scores up to the alert budget. Alert outcomes checks the alerts against the actual mules. Its results go to the performance metrics and, with the transaction labels, to laundering pattern attribution. Both feed the result record, which produces the results: performance metrics by period and detection effectiveness by laundering pattern, with the code version and input hashes.">
   <style>
     svg { --bg: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c4cad5; }
     @media (prefers-color-scheme: dark) {
@@ -87,6 +87,8 @@
   <path class="flow" d="M216 158 H101 V238" marker-end="url(#a1)"/>
   <text class="flow-l" x="95" y="200" text-anchor="end">observation</text>
   <text class="flow-l" x="95" y="214" text-anchor="end">points</text>
+  <path class="flow" d="M392 196 V222 H124 V238" marker-end="url(#a1)"/>
+  <text class="flow-l" x="258" y="216" text-anchor="middle">assessed accounts</text>
   <line class="flow" x1="176" y1="268" x2="370" y2="268" marker-end="url(#a1)"/>
   <text class="flow-l" x="290" y="260" text-anchor="middle">scores</text>
   <line class="flow" x1="356" y1="168" x2="370" y2="168" marker-end="url(#a1)"/>

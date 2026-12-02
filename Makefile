@@ -1,18 +1,26 @@
-# Stage 1 targets. Later stages add rules, train, graph and evaluate.
-.PHONY: setup data validate-data labels test lint format typecheck check
+# Stage 1 and 2 targets. Later stages add rules, train, graph and evaluate.
+.PHONY: setup data validate-data ingest labels prepare-data test lint format typecheck check
 
 setup:  ## install dependencies into .venv
 	uv sync
 
-data:  ## download the HI-Small files into data/raw (skips unchanged files), then validate them
-	uv run python -m mule_detection.data.download
+data:  ## download the HI-Small files into data/raw (skips unchanged files), validate, then ingest
+	uv run python -m mule_detection.source.download
 	$(MAKE) validate-data
+	$(MAKE) ingest
 
 validate-data:  ## run validation checks on the raw files
-	uv run python -m mule_detection.data.validate
+	uv run python -m mule_detection.source.validate
 
-labels:  ## build account-level mule labels into data/processed
-	uv run python -m mule_detection.data.labels
+ingest:  ## ingest the raw transactions into data/interim/ingested_transactions.parquet
+	uv run python -m mule_detection.source.ingest
+
+labels:  ## build the account and transaction labels into data/processed
+	uv run python -m mule_detection.evaluation.account_labels
+	uv run python -m mule_detection.evaluation.transaction_labels
+
+prepare-data:  ## prepare the raw transactions into data/interim/transactions.parquet
+	uv run python -m mule_detection.source.prepare_transactions
 
 test:  ## run the test suite
 	uv run pytest

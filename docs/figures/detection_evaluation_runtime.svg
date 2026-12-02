@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 942 470" role="img" aria-label="Sequence of the three runs. Detection evaluation sets the temporal split and stores the observation points and assessed accounts. The detector reads them, scores the assessed accounts at each observation point in the detection run, and stores its scores. Detection evaluation reads the scores and the labels, carries out the evaluation run, and stores the results with the code version and input hashes. The detection and evaluation runs repeat on the validation period while a detector is tuned, and run once on the test period.">
+  <style>
+    svg { --bg: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c4cad5; --accent: #0d6b62; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #1a202a; --fg: #e4e8ef; --muted: #9aa4b5; --line: #3a4352; --accent: #5cc8b8; }
+    }
+    .bg { fill: var(--bg); }
+    text { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; }
+    .box { fill: var(--bg); stroke: var(--fg); stroke-width: 1.3; }
+    .act { fill: var(--bg); stroke: var(--fg); stroke-width: 1.3; }
+    .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .t { font-size: 13px; font-weight: 600; fill: var(--fg); }
+    .s { font-size: 11px; fill: var(--muted); }
+    .flow { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+    .flow-l { font-size: 11px; font-weight: 500; fill: var(--muted); }
+    .loop { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+    .loop-l { font-size: 11px; font-weight: 600; fill: var(--accent); }
+    .ah { fill: var(--fg); }
+  </style>
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="942" height="470"/>
+
+  <!-- Participants -->
+  <rect class="box" x="150" y="16" width="200" height="40" rx="4"/>
+  <text class="t" x="250" y="41" text-anchor="middle">Detection evaluation</text>
+  <rect class="box" x="420" y="16" width="200" height="40" rx="4"/>
+  <text class="t" x="520" y="41" text-anchor="middle">Stored data</text>
+  <rect class="box" x="690" y="16" width="200" height="40" rx="4"/>
+  <text class="t" x="790" y="41" text-anchor="middle">Detector</text>
+
+  <!-- Lifelines -->
+  <line class="life" x1="250" y1="56" x2="250" y2="450"/>
+  <line class="life" x1="520" y1="56" x2="520" y2="450"/>
+  <line class="life" x1="790" y1="56" x2="790" y2="450"/>
+
+  <!-- 1. Temporal split -->
+  <rect class="act" x="170" y="74" width="160" height="34" rx="4"/>
+  <text class="t" x="250" y="96" text-anchor="middle">1. Temporal split</text>
+  <line class="flow" x1="330" y1="98" x2="518" y2="98" marker-end="url(#a1)"/>
+  <text class="flow-l" x="424" y="77" text-anchor="middle">observation points,</text>
+  <text class="flow-l" x="424" y="90" text-anchor="middle">assessed accounts</text>
+
+  <!-- Repeated block: validation loop, test once -->
+  <rect class="loop" x="140" y="128" width="760" height="300" rx="6"/>
+  <rect class="bg" x="148" y="134" width="540" height="18"/>
+  <text class="loop-l" x="152" y="146">Repeated on the validation period while a detector is tuned; run once on the test period</text>
+
+  <!-- 2. Detection run -->
+  <line class="flow" x1="522" y1="180" x2="710" y2="180" marker-end="url(#a1)"/>
+  <text class="flow-l" x="616" y="162" text-anchor="middle">observation points,</text>
+  <text class="flow-l" x="616" y="175" text-anchor="middle">assessed accounts</text>
+  <rect class="act" x="710" y="188" width="160" height="50" rx="4"/>
+  <text class="t" x="790" y="208" text-anchor="middle">2. Detection run</text>
+  <text class="s" x="790" y="226" text-anchor="middle">score assessed accounts</text>
+  <line class="flow" x1="710" y1="256" x2="522" y2="256" marker-end="url(#a1)"/>
+  <text class="flow-l" x="616" y="248" text-anchor="middle">scores</text>
+
+  <!-- 3. Evaluation run -->
+  <line class="flow" x1="518" y1="290" x2="332" y2="290" marker-end="url(#a1)"/>
+  <text class="flow-l" x="424" y="282" text-anchor="middle">scores, labels</text>
+  <rect class="act" x="170" y="304" width="160" height="66" rx="4"/>
+  <text class="t" x="250" y="324" text-anchor="middle">3. Evaluation run</text>
+  <text class="s" x="250" y="342" text-anchor="middle">alerts, outcomes,</text>
+  <text class="s" x="250" y="357" text-anchor="middle">metrics, attribution</text>
+  <line class="flow" x1="330" y1="398" x2="518" y2="398" marker-end="url(#a1)"/>
+  <text class="flow-l" x="424" y="390" text-anchor="middle">results, code version, input hashes</text>
+</svg>

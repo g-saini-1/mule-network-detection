@@ -1,7 +1,8 @@
 """Prepare the ingested transactions for detection rules.
 
-The rules are in `docs/transaction_preparation_guide.md`; the reasoning is in
-`docs/decisions.md`. Tests in `tests/test_prepare_transactions.py` are named by rule number.
+The rules are in `docs/data/transaction_preparation_guide.md`; the reasoning is in
+`docs/records/decisions.md`. Tests in `tests/source/test_prepare_transactions.py` are named by rule
+number.
 
 - P1 and P2: ingestion assigns `transaction_id`, and `load.load_transactions` types the columns.
 - P3: later copies of an earlier transaction are flagged `is_duplicate`.
@@ -10,7 +11,7 @@ The rules are in `docs/transaction_preparation_guide.md`; the reasoning is in
 - P7: transactions are sorted by timestamp, ties in `transaction_id` order.
 - P8: the output is checked before it is written.
 
-The output holds no ground truth (T1 to T3, `docs/transaction_labelling_guide.md`). The rule
+The output holds no ground truth (T1 to T3, `docs/data/transaction_labelling_guide.md`). The rule
 functions are pure; files and config are read only in `main()`.
 Run with `python -m mule_detection.source.prepare_transactions`.
 """

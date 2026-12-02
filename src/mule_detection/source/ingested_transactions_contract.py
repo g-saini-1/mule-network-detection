@@ -2,7 +2,7 @@
 
 Produced by `ingest_transactions` and consumed by transaction preparation and ground truth.
 Contracts are described in DEVELOPMENT.md ("Data"); tests are in
-`tests/test_ingested_transactions_contract.py`.
+`tests/source/test_ingested_transactions_contract.py`.
 """
 
 import numpy as np

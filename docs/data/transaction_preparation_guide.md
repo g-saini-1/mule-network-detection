@@ -13,18 +13,18 @@ Preparation starts from the ingested transactions (P1) and turns them into one p
 transactions file that the rules engine and later stages read. The file holds no ground truth:
 the laundering flag and scheme tags are in the transaction labels
 ([transaction_labelling_guide.md](transaction_labelling_guide.md)). The raw data is described in
-[data/README.md](../data/README.md), and the reasoning behind each rule is in
-[decisions.md](decisions.md).
+[data/README.md](../../data/README.md), and the reasoning behind each rule is in
+[decisions.md](../records/decisions.md).
 
 ## Rules
 
-**P1. Transaction ID.** Each transaction gets `transaction_id`, its zero-based row position in
-the raw transactions file (header excluded). It is assigned once, at ingestion, which stores
-every field as written, under names given by position (e.g. `from_account` and `to_account`), as
-the ingested transactions ([solution_architecture.md](solution_architecture.md), Data
-architecture). Nothing else assigns an ID. Ingestion fails unless the raw file's hash and row
-count match their expected values, and the ingested transactions have one row per raw row with
-every field non-empty. The raw data has no natural key ([data/README.md](../data/README.md),
+**P1. Transaction ID.** Each transaction gets `transaction_id`, its zero-based row position in the
+raw transactions file (header excluded). It is assigned once, at ingestion, which stores every
+field as written, under names given by position (e.g. `from_account` and `to_account`), as the
+ingested transactions ([solution_architecture.md](../architecture/solution_architecture.md), Data
+architecture). Nothing else assigns an ID. Ingestion fails unless the raw file's hash and row count
+match their expected values, and the ingested transactions have one row per raw row with every
+field non-empty. The raw data has no natural key ([data/README.md](../../data/README.md),
 Structure).
 
 **P2. Typed columns.** The ingested transactions keep their `transaction_id` and column names,
@@ -87,5 +87,5 @@ Table 1. Columns in `data/interim/transactions.parquet`.
 
 `make prepare-data` builds the file, and
 `mule_detection.source.prepare_transactions.load_prepared_transactions()` reads it. The file is
-written only after P8 passes, as set out in [DEVELOPMENT.md](../DEVELOPMENT.md) ("Data", Write,
+written only after P8 passes, as set out in [DEVELOPMENT.md](../../DEVELOPMENT.md) ("Data", Write,
 audit, publish).

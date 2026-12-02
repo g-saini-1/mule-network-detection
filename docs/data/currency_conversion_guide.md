@@ -4,7 +4,7 @@
 
 The transaction amounts are converted to one currency. This guide explains why and how it is done, and
 the limits of the approach. The decision, with the options considered, is in
-[decisions.md](decisions.md) (2026-11-19).
+[decisions.md](../records/decisions.md) (2026-11-19).
 
 ## Two currencies in one payment
 
@@ -85,7 +85,7 @@ This section is the project's reasoning, not a documented typology.
 
 - The rates are inferred from the data, not published rates.
 - The rates are inferred from the whole period, so amounts in earlier periods are converted with
-  rates learned partly from later payments ([decisions.md](decisions.md), 2026-11-27).
+  rates learned partly from later payments ([decisions.md](../records/decisions.md), 2026-11-27).
 - The data has no exchange fees, spreads or rate changes over time. In real payments these would
   widen the gap between converted paid and received amounts, and the check's tolerance would
   need review.

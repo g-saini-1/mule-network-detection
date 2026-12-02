@@ -1,6 +1,6 @@
 """Write, audit, publish: save a dataset file so a failed run leaves the previous one as it was.
 
-The approach is set out in DEVELOPMENT.md ("Data"); tests are in `tests/test_publish.py`.
+The approach is set out in DEVELOPMENT.md ("Data"); tests are in `tests/utils/test_publish.py`.
 """
 
 from collections.abc import Callable

@@ -2,10 +2,10 @@
 
 **Status:** Draft, Stage 2
 
-How this project's own detection system is put together: its main parts, how they are grouped
-into bounded contexts, and how data moves from download to reported results.
-[bank_detection_architecture.md](bank_detection_architecture.md) describes the generic bank
-pipeline this mirrors and which parts AMLworld covers; this document describes only what the
+How this project's own detection system is put together: its main parts, how they are grouped into
+bounded contexts, and how data moves from download to reported results.
+[bank_detection_architecture.md](../domain/bank_detection_architecture.md) describes the generic
+bank pipeline this mirrors and which parts AMLworld covers; this document describes only what the
 project builds.
 
 The views follow the C4 model, which describes software at increasing levels of zoom: system
@@ -45,13 +45,13 @@ design, where it has one, is in its own design document.
 
 | Component | Responsibility | Design |
 |---|---|---|
-| Data ingestion and validation | Download the source files, check hashes, row counts and content, and build the ingested transactions: each raw transaction once, with its transaction ID ([transaction_preparation_guide.md](transaction_preparation_guide.md), P1) and the raw file's hash | |
+| Data ingestion and validation | Download the source files, check hashes, row counts and content, and build the ingested transactions: each raw transaction once, with its transaction ID ([transaction_preparation_guide.md](../data/transaction_preparation_guide.md), P1) and the raw file's hash | |
 | Transaction preparation | Type the ingested transactions, apply the preparation rules and write prepared transactions | |
-| Payment rules | Flag self-transfers and own-account transfers, and give both amounts in the base currency ([transaction_preparation_guide.md](transaction_preparation_guide.md), P4 to P6) | |
+| Payment rules | Flag self-transfers and own-account transfers, and give both amounts in the base currency ([transaction_preparation_guide.md](../data/transaction_preparation_guide.md), P4 to P6) | |
 | Rules engine | Score accounts with explainable rules | [rules_engine_design.md](rules_engine_design.md) |
 | Feature pipeline | Account, velocity and graph features | |
 | ML model | Train and score the account model | |
-| Ground truth | Build account labels from typed transactions, and transaction labels from the ingested transactions and the patterns file ([account_labelling_guide.md](account_labelling_guide.md), [transaction_labelling_guide.md](transaction_labelling_guide.md)) | |
+| Ground truth | Build account labels from typed transactions, and transaction labels from the ingested transactions and the patterns file ([account_labelling_guide.md](../data/account_labelling_guide.md), [transaction_labelling_guide.md](../data/transaction_labelling_guide.md)) | |
 | Detection evaluation | Temporal split, metrics at the alert budget, thresholds and stability | [detection_evaluation_design.md](detection_evaluation_design.md) |
 
 Table 3. Components of the mule detection application.
@@ -74,11 +74,11 @@ belongs to the context of the component that builds it (Table 5).
 
 Table 4. Bounded contexts and the components in each.
 
-![Figure 1. The bounded contexts of the mule detection system and the flows between them](figures/solution_pipeline.svg)
+![Figure 1. The bounded contexts of the mule detection system and the flows between them](../figures/solution_pipeline.svg)
 
 Figure 1. The bounded contexts and the flows between them.
 
-Three rules govern how the contexts relate ([decisions.md](decisions.md), 2026-11-27):
+Three rules govern how the contexts relate ([decisions.md](../records/decisions.md), 2026-11-27):
 
 - **Detection never reads ground truth.** No flow runs from ground truth to detection; only
   detection evaluation reads the labels.
@@ -88,30 +88,31 @@ Three rules govern how the contexts relate ([decisions.md](decisions.md), 2026-1
   split sets when accounts are scored, and the assessed accounts set which; the labels stay in
   evaluation.
 
-The terms used across every context, and their meanings, are in [glossary.md](glossary.md).
+The terms used across every context, and their meanings, are in
+[glossary.md](../domain/glossary.md).
 
 ## Data architecture
 
-![Figure 2. The project's data layers and the lineage between them](figures/data_layers.svg)
+![Figure 2. The project's data layers and the lineage between them](../figures/data_layers.svg)
 
 Figure 2. Arrows show lineage: the datasets each one is built from.
 
 Five principles shape the layers:
 
 - **Immutable raw zone.** Files stay as downloaded and are checked against their expected file
-  hashes and row counts ([data/README.md](../data/README.md), Validation).
+  hashes and row counts ([data/README.md](../../data/README.md), Validation).
 - **Keyed once at ingestion, with lineage.** Each raw transaction gets its transaction ID once,
   when it is ingested, and every later dataset takes it from there. Every derived dataset records
   the hash of the raw file it was built from, and a process joining datasets checks that the
-  hashes match ([decisions.md](decisions.md), 2026-11-29).
+  hashes match ([decisions.md](../records/decisions.md), 2026-11-29).
 - **Rebuildable derived layers.** Every interim and processed dataset is rebuilt by script from
   earlier layers and never edited by hand, so the derived layers can be deleted and rebuilt
   without loss.
 - **Data contracts between contexts.** Each dataset passed from one bounded context to another
   is checked against its data contract: its schema and quality rules
-  ([DEVELOPMENT.md](../DEVELOPMENT.md), Data).
+  ([DEVELOPMENT.md](../../DEVELOPMENT.md), Data).
 - **Only aggregates are committed.** No data file enters the repository
-  ([scope_and_rationale.md](../scope_and_rationale.md) Section 4); reports hold summary results.
+  ([scope_and_rationale.md](../../scope_and_rationale.md) Section 4); reports hold summary results.
 
 The raw datasets, their entities and the relationships between them are described in
 data/README.md, with an entity relationship diagram under Structure.
@@ -122,9 +123,9 @@ data/README.md, with an entity relationship diagram under Structure.
 | Accounts and patterns | Raw | Source files as downloaded | Data ingestion and validation | Transaction preparation (accounts), ground truth (patterns) |
 | Download manifest | Raw | Record of each download | Data ingestion and validation | Data ingestion and validation |
 | Ingested transactions | Interim | Every raw transaction with its fields as text, its transaction ID and the raw file's hash | Data ingestion and validation | Transaction preparation, ground truth |
-| Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline, detection evaluation (assessed accounts only) |
+| Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](../data/transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline, detection evaluation (assessed accounts only) |
 | Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Detection evaluation |
-| Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Detection evaluation |
+| Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](../data/transaction_labelling_guide.md)) | Ground truth | Detection evaluation |
 | Temporal split | Processed | One row per observation point: its time, its period (training, validation or test) and the end of its outcome window | Detection evaluation | Rules engine, ML model, detection evaluation |
 | Assessed accounts | Processed | One row per account per observation point: the accounts with at least one transaction before the point | Detection evaluation | Rules engine, ML model, detection evaluation |
 | Rule scores | Processed | One row per assessed account per observation point: its score, which may be empty, and the rules that fired with the values that triggered them | Rules engine | Detection evaluation |
@@ -136,17 +137,17 @@ Table 5. Datasets: what each holds, which component builds it and which use it.
 
 | Concern | How it is handled | Where it is set out |
 |---|---|---|
-| Configuration | Values live in `configs/*.yaml`, read with `load_config()` and resolved with `repo_path()` | [DEVELOPMENT.md](../DEVELOPMENT.md), Code |
-| Reproducibility | File hashes and row counts, and a release tag per stage | [data/README.md](../data/README.md), Validation |
+| Configuration | Values live in `configs/*.yaml`, read with `load_config()` and resolved with `repo_path()` | [DEVELOPMENT.md](../../DEVELOPMENT.md), Code |
+| Reproducibility | File hashes and row counts, and a release tag per stage | [data/README.md](../../data/README.md), Validation |
 | Quality | `make check` runs a format check, lint, type checks and tests, locally and in CI | DEVELOPMENT.md, Checks and tooling |
-| Currency | Amounts are kept as recorded and also given in one base currency; rule thresholds state their currency | [currency_conversion_guide.md](currency_conversion_guide.md) |
-| Data security and licence | No data or credentials committed; credentials stay at `~/.kaggle/access_token` | [scope_and_rationale.md](../scope_and_rationale.md) Section 4 |
-| Change control | A branch per stage, reviews before merge, and a decision log | [WORKFLOW.md](../WORKFLOW.md) |
+| Currency | Amounts are kept as recorded and also given in one base currency; rule thresholds state their currency | [currency_conversion_guide.md](../data/currency_conversion_guide.md) |
+| Data security and licence | No data or credentials committed; credentials stay at `~/.kaggle/access_token` | [scope_and_rationale.md](../../scope_and_rationale.md) Section 4 |
+| Change control | A branch per stage, reviews before merge, and a decision log | [WORKFLOW.md](../../WORKFLOW.md) |
 
 Table 6. Cross-cutting concerns and where each is set out.
 
 ## Architecture decisions
 
-[decisions.md](decisions.md) is the project's decision log, in the style of architecture decision
-records: each entry gives the context, the options considered and the rationale. This document
-shows the resulting design and links to entries rather than restating them.
+[decisions.md](../records/decisions.md) is the project's decision log, in the style of architecture
+decision records: each entry gives the context, the options considered and the rationale. This
+document shows the resulting design and links to entries rather than restating them.

@@ -11,7 +11,8 @@ this template:
 ```
 
 Section references in older entries mean the scope document as it was when the entry was
-written; git history keeps those versions.
+written, and file paths are as they were then (documents moved into subject folders under `docs/`
+on 2026-12-02); git history keeps those versions.
 
 Entries from "Key transactions once at ingestion" (2026-11-29) onwards name no code or data files
 (e.g. functions, `make` targets or file paths); they refer to rules, components and datasets by
@@ -630,3 +631,17 @@ rules as worded at the time; R4 now states the order-ignored rule.*
   truth, so detectors may read them. Detection evaluation becomes a reader of the prepared
   transactions for this purpose only. The temporal split becomes one row per observation point,
   and the solution architecture changes to match.
+
+## 2026-12-02: Group the documents and tests into subject folders
+
+- **Context:** `docs/` held 18 documents of different kinds side by side, and the tests sat in one
+  folder, which made both hard to navigate for a reader new to the repository. The documents
+  were kept flat by an earlier working rule.
+- **Options considered:** keep both flat; group the documents by subject and the tests by bounded
+  context; group the documents by document type (explanation, reference, records).
+- **Decision and rationale:** Group the documents by subject, into domain, architecture, data and
+  records folders, with the figures kept in one folder, and the tests by the bounded context of
+  the module they test, mirroring the package. A reader looking for the data rules or the
+  architecture finds them in one place, and a module's tests sit in the folder of its context.
+  The domain primer is retired: its terms move to the glossary and the laundering cycle to the
+  bank detection architecture, where the other documents already pointed.

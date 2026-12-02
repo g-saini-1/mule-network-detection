@@ -4,7 +4,7 @@
 
 How the mule detection system is tested. Test levels follow the C4 views in
 [solution_architecture.md](solution_architecture.md); the conventions for writing tests (file
-layout, naming, markers) are in [DEVELOPMENT.md](../DEVELOPMENT.md) ("Tests").
+layout, naming, markers) are in [DEVELOPMENT.md](../../DEVELOPMENT.md) ("Tests").
 
 ## Purpose and scope
 
@@ -33,7 +33,7 @@ synthetic public data.
 
 ## Test levels
 
-![Figure 1. Test pyramid: test levels by C4 view, with the test types and test data at each level](figures/test_pyramid.svg)
+![Figure 1. Test pyramid: test levels by C4 view, with the test types and test data at each level](../figures/test_pyramid.svg)
 
 Figure 1. The test pyramid for the mule detection system.
 
@@ -54,7 +54,7 @@ Table 1. Test levels by C4 view.
 | Data validation | Downloaded files match their expected hashes, row counts and content |
 | Static analysis | Formatting, lint and types |
 | Regression | Every test runs on every change |
-| Data contract | Datasets passed between bounded contexts, against their data contracts ([DEVELOPMENT.md](../DEVELOPMENT.md), "Data") |
+| Data contract | Datasets passed between bounded contexts, against their data contracts ([DEVELOPMENT.md](../../DEVELOPMENT.md), "Data") |
 | Leakage and point-in-time | Payments at or after the observation point never change a feature or rule value, checked with property-based tests |
 | Machine learning | Data, model and infrastructure tests, following Google's ML Test Score rubric |
 
@@ -65,7 +65,7 @@ Table 2. Test types.
 - **Hand-built frames** for unit tests: the few rows each test needs, never the downloaded data.
 - **Fixture tables** for component tests: small tables shaped for the component under test.
 - **A fixture dataset** for integration and end-to-end tests: small enough to run in CI.
-- **The downloaded data** only in tests marked `data` ([DEVELOPMENT.md](../DEVELOPMENT.md),
+- **The downloaded data** only in tests marked `data` ([DEVELOPMENT.md](../../DEVELOPMENT.md),
   "Tests").
 
 ## Quality gates

@@ -19,7 +19,7 @@ plan and evaluation approach are in `scope_and_rationale.md`.
   repository is public (github.com/g-saini-1/mule-network-detection, MIT licence).
 - **Never edit `scope_and_rationale.md`.** It is the frozen upfront plan and only the model owner
   edits it. Results, choices made along the way and scope changes go in `reports/` and
-  `docs/decisions.md`.
+  `docs/records/decisions.md`.
 - **Never write a number that wasn't produced by running the code.** If a figure can't be
   verified, say so instead of writing a placeholder.
 - **Never create placeholder or empty files.** Create each module, test, config, notebook and
@@ -28,7 +28,7 @@ plan and evaluation approach are in `scope_and_rationale.md`.
 ## Current state
 
 Each stage's status is in `README.md` (status line and stage table); parked items and open
-questions are in `docs/backlog.md`.
+questions are in `docs/records/backlog.md`.
 
 ## Commands
 
@@ -65,20 +65,20 @@ make check          # format check, lint, type check and tests (what CI runs)
 - **One unit, one label, one split:** scoring is at account level, the label comes from Stage 1,
   and the temporal train/validation/test split is fixed in Stage 2 and reused unchanged, so each
   stage's lift over the previous one is a fair comparison.
-- **Installed package:** `src/mule_detection/`, imported normally (e.g.
-  `from mule_detection.source import load`). One subpackage per bounded context
-  (`docs/decisions.md`, 2026-11-27): `source/` (download, load, validate, prepare transactions),
-  `payments/` (transfer flags, currency conversion), `detection/` (rules, features, models),
-  `evaluation/` (account and transaction labels, metrics, costs, thresholds, stability), and
-  `utils/` (config) shared by all. Nothing in `detection/` imports from `evaluation/`.
+- **Installed package:** `src/mule_detection/`, imported normally (e.g. `from mule_detection.source
+  import load`). One subpackage per bounded context (`docs/records/decisions.md`, 2026-11-27):
+  `source/` (download, load, validate, prepare transactions), `payments/` (transfer flags, currency
+  conversion), `detection/` (rules, features, models), `evaluation/` (account and transaction
+  labels, metrics, costs, thresholds, stability), and `utils/` (config) shared by all. Nothing in
+  `detection/` imports from `evaluation/`.
 - **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
-  are in `docs/account_labelling_guide.md`. Payment order is ignored because AMLworld's
+  are in `docs/data/account_labelling_guide.md`. Payment order is ignored because AMLworld's
   timestamps within a scheme don't follow the money, so don't build rules on payment order
   without checking this first.
-- **Detectors and evaluation:** detection evaluation sets the temporal split, the assessed
-  accounts at each observation point, the alert budget and the performance metrics
-  (`docs/detection_evaluation_design.md`). A detector outputs only a score, which may be empty,
-  for each assessed account it is given.
+- **Detectors and evaluation:** detection evaluation sets the temporal split, the assessed accounts
+  at each observation point, the alert budget and the performance metrics
+  (`docs/architecture/detection_evaluation_design.md`). A detector outputs only a score, which may
+  be empty, for each assessed account it is given.
 - **Config, not code:** paths, split dates, rule thresholds and cost assumptions live in
   `configs/*.yaml`, read with `mule_detection.utils.config.load_config()` and resolved with
   `repo_path()`.
@@ -94,17 +94,17 @@ make check          # format check, lint, type check and tests (what CI runs)
 |---|---|
 | `scope_and_rationale.md` | Upfront plan: rationale, stage objectives, evaluation approach (frozen) |
 | `data/README.md` | Data facts and figures, validation results, limitations |
-| `docs/account_labelling_guide.md` | Account label rules R1 to R7, label columns and label counts |
-| `docs/transaction_preparation_guide.md` | Transaction preparation rules P1 to P8 and prepared columns |
-| `docs/transaction_labelling_guide.md` | Transaction label rules T1 to T3 and transaction label columns |
-| `docs/currency_conversion_guide.md` | Why and how amounts are converted to one base currency, and its limits |
-| `docs/decisions.md` | Why each decision was made, with options considered; history kept as written |
-| `docs/backlog.md` | Parked ideas and open questions for later stages |
-| `docs/solution_architecture.md` | How the system's containers, components, bounded contexts and data layers fit together |
-| `docs/<component>_design.md` | The internal design of one component, e.g. `rules_engine_design.md`, `detection_evaluation_design.md` |
-| `docs/test_strategy.md` | Test approach: principles, test levels by C4 view, test types, test data, quality gates |
-| `docs/temporal_data_analysis.md` | How transactions, laundering and mules are spread over time, and the questions this raises for the temporal split |
-| `docs/glossary.md` | Terms with one meaning across the project, and their definitions |
+| `docs/data/account_labelling_guide.md` | Account label rules R1 to R7, label columns and label counts |
+| `docs/data/transaction_preparation_guide.md` | Transaction preparation rules P1 to P8 and prepared columns |
+| `docs/data/transaction_labelling_guide.md` | Transaction label rules T1 to T3 and transaction label columns |
+| `docs/data/currency_conversion_guide.md` | Why and how amounts are converted to one base currency, and its limits |
+| `docs/records/decisions.md` | Why each decision was made, with options considered; history kept as written |
+| `docs/records/backlog.md` | Parked ideas and open questions for later stages |
+| `docs/architecture/solution_architecture.md` | How the system's containers, components, bounded contexts and data layers fit together |
+| `docs/architecture/<component>_design.md` | The internal design of one component, e.g. `rules_engine_design.md`, `detection_evaluation_design.md` |
+| `docs/architecture/test_strategy.md` | Test approach: principles, test levels by C4 view, test types, test data, quality gates |
+| `docs/data/temporal_data_analysis.md` | How transactions, laundering and mules are spread over time, and the questions this raises for the temporal split |
+| `docs/domain/glossary.md` | Terms with one meaning across the project, and their definitions |
 | `WORKFLOW.md` | The steps each stage follows, from branch to release tag |
 | `DEVELOPMENT.md` | Coding, testing, data and reproducibility standards |
 | `reports/stageN_*.md` | What each stage found and what it means next; links for detail |
@@ -113,15 +113,16 @@ make check          # format check, lint, type check and tests (what CI runs)
 
 Table 1. Which document owns each kind of information.
 
-`docs/domain_primer.md` is the model owner's domain explainer; leave its content to the model
-owner.
-`docs/bank_detection_architecture.md` shows a typical bank detection pipeline and what AMLworld
-covers.
+`docs/domain/bank_detection_architecture.md` shows a typical bank detection pipeline and what
+AMLworld covers.
 
-- **`docs/` stays flat.** Files are lower-case snake_case. Explanatory documents are named
+- **`docs/` has one folder per subject:** `domain/` (the business problem and terms),
+  `architecture/` (the solution architecture, component designs and test strategy), `data/` (rule
+  guides and data analyses) and `records/` (decisions and backlog), with every figure in
+  `docs/figures/`. Files are lower-case snake_case. Explanatory documents are named
   `<subject>_<document type>.md` (e.g. `solution_architecture.md`), living records keep
-  single-word names (`decisions.md`, `backlog.md`), and figures in `docs/figures/` are named after
-  what they show. List each new document in the README's documentation table under its type.
+  single-word names (`decisions.md`, `backlog.md`), and figures are named after what they show.
+  List each new document in the README's documentation table under its type.
 
 ## How to work
 
@@ -134,8 +135,8 @@ On top of it:
 1. **One stage at a time**, and only the stage asked for.
 2. **Plan, then wait.** State the plan and the files to change, then wait for explicit
    confirmation. Never propose and execute in the same turn.
-3. **Suggest, don't decide.** For each assumption, suggest a `docs/decisions.md` entry (template
-   at the top of that file) for the model owner to confirm.
+3. **Suggest, don't decide.** For each assumption, suggest a `docs/records/decisions.md` entry
+   (template at the top of that file) for the model owner to confirm.
 
 ## Personas
 
@@ -180,11 +181,11 @@ Table 2. Personas used in this project.
   review: code added or modified, and tests added, changed or removed with it. Code that was there
   before is out of scope unless the change alters how it behaves. It reviews in order of importance
   (design, functionality, complexity, tests, naming, comments, style), checks the code against the
-  solution architecture and the tests against `docs/test_strategy.md` (e.g. no behaviour tested
-  by both a unit test and a component test), grades each finding as blocking or a suggestion, and
-  names the principle or pattern behind it.
+  solution architecture and the tests against `docs/architecture/test_strategy.md` (e.g. no
+  behaviour tested by both a unit test and a component test), grades each finding as blocking or a
+  suggestion, and names the principle or pattern behind it.
 - **The engineer designs tests to recognised practice:** shift-left (tests with or before the
-  code, fastest checks first), the test pyramid as set out in `docs/test_strategy.md`
+  code, fastest checks first), the test pyramid as set out in `docs/architecture/test_strategy.md`
   (Principles), a risk-based focus (most effort where failure
   costs most, e.g. labels, leakage and the temporal split), automated quality gates rather than
   entry and exit criteria, and for ML code, Google's ML Test Score rubric. Test levels follow the

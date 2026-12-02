@@ -1,7 +1,8 @@
 """Ingest the raw transactions once: give each its transaction ID and store it as written (P1).
 
-The rule is in `docs/transaction_preparation_guide.md` (P1); the reasoning is in
-`docs/decisions.md` ("Key transactions once at ingestion"). Tests are in `tests/test_ingest.py`.
+The rule is in `docs/data/transaction_preparation_guide.md` (P1); the reasoning is in
+`docs/records/decisions.md` ("Key transactions once at ingestion"). Tests are in
+`tests/source/test_ingest.py`.
 
 Ingestion checks the raw file's hash and row count against their expected values, assigns each
 transaction its `transaction_id`, and publishes the ingested transactions with the raw file's

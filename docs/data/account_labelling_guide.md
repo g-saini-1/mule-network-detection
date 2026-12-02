@@ -1,9 +1,9 @@
 # Account labelling
 
-The data flags individual payments, but the project scores accounts, so each account gets a
-label built from its laundering payments. The reasoning behind the rules is recorded in
-[decisions.md](decisions.md); the rules themselves are below. The data they are built from is
-described in [data/README.md](../data/README.md).
+The data flags individual payments, but the project scores accounts, so each account gets a label
+built from its laundering payments. The reasoning behind the rules is recorded in
+[decisions.md](../records/decisions.md); the rules themselves are below. The data they are built
+from is described in [data/README.md](../../data/README.md).
 
 ## Rules
 
@@ -12,7 +12,7 @@ described in [data/README.md](../data/README.md).
 different accounts. Eight account numbers in HI-Small appear at more than one bank.
 
 **R2. Laundering payment.** A payment whose laundering flag is 1
-([data/README.md](../data/README.md), How the laundering flag is set).
+([data/README.md](../../data/README.md), How the laundering flag is set).
 *Example:* on 10 September 09:59, account `10057:80C3B78E0` receives 1,870,505.26 yen in a
 laundering payment.
 
@@ -22,7 +22,7 @@ neither receives money from nor passes money to anyone else.
 HI-Small.
 
 **R4. Mule.** An account is a mule if it receives at least one laundering payment and sends at
-least one laundering payment, in either order. Why order is ignored: `docs/decisions.md`
+least one laundering payment, in either order. Why order is ignored: `docs/records/decisions.md`
 ("Mule label returned to both directions, order ignored").
 *Example:* `10057:80C3B78E0` receives on 10 September and sends on 11 September, so it is a mule.
 `213952:806D47B10` is a middle account in a scatter-gather scheme, where money must arrive before
@@ -90,6 +90,6 @@ apart from mules, so they are labelled mules.
 make labels     # build data/processed/account_labels.parquet from the raw transactions
 ```
 
-In Python, `mule_detection.evaluation.account_labels.load_labels()` reads the file with account keys as text
-and timestamps as dates; `build_account_labels(transactions, as_at=...)` builds labels as at a
-point in time. To browse the file, open it in VS Code with the Data Wrangler extension.
+In Python, `mule_detection.evaluation.account_labels.load_labels()` reads the file with account
+keys as text and timestamps as dates; `build_account_labels(transactions, as_at=...)` builds labels
+as at a point in time. To browse the file, open it in VS Code with the Data Wrangler extension.

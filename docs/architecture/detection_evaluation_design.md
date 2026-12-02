@@ -72,7 +72,7 @@ each quality goal:
 
 ## 5. Building block view
 
-![Figure 1. Building blocks of detection evaluation, with the detector and ground truth they receive from and the results they produce](figures/detection_evaluation_building_blocks.svg)
+![Figure 1. Building blocks of detection evaluation, with the detector and ground truth they receive from and the results they produce](../figures/detection_evaluation_building_blocks.svg)
 
 Figure 1. Building blocks of detection evaluation for one observation point.
 
@@ -93,7 +93,7 @@ Table 1. Building blocks of detection evaluation, in the order they act at an ob
 
 Detection evaluation and a detector run separately and exchange data, in three runs (Figure 2):
 
-![Figure 2. Sequence of the three runs: the temporal split, the detection run and the evaluation run, with the data stored between them, and the repetition on the validation period](figures/detection_evaluation_runtime.svg)
+![Figure 2. Sequence of the three runs: the temporal split, the detection run and the evaluation run, with the data stored between them, and the repetition on the validation period](../figures/detection_evaluation_runtime.svg)
 
 Figure 2. The three runs and the data they exchange, over time.
 
@@ -124,10 +124,10 @@ tuning ends, they run once on the test period, for the detector's reported resul
 ### 7.1 Temporal split
 
 The temporal split rests on the evidence in
-[temporal_data_analysis.md](temporal_data_analysis.md), and the reasons for its choices are in
-section 8.1.
+[temporal_data_analysis.md](../data/temporal_data_analysis.md), and the reasons for its choices are
+in section 8.1.
 
-![Figure 3. Timeline of the temporal split: the training, validation and test periods, the daily observation points, and the observation and outcome windows for the observation point at 00:00 on 8 September](figures/temporal_split_timeline.svg)
+![Figure 3. Timeline of the temporal split: the training, validation and test periods, the daily observation points, and the observation and outcome windows for the observation point at 00:00 on 8 September](../figures/temporal_split_timeline.svg)
 
 Figure 3. The temporal split over 1 to 18 September 2022.
 
@@ -176,9 +176,9 @@ are summed in Table 2.
 ### 7.2 Alert budget
 
 The alert budget stands for the number of accounts a bank's investigators can review each day
-([bank_detection_architecture.md](bank_detection_architecture.md), How the pipeline works).
-Measuring every detector at the same budget compares detectors on the same workload, whatever the
-scale of their scores. The reasons for the choices below are in section 8.2.
+([bank_detection_architecture.md](../domain/bank_detection_architecture.md), How the pipeline
+works). Measuring every detector at the same budget compares detectors on the same workload,
+whatever the scale of their scores. The reasons for the choices below are in section 8.2.
 
 **Who applies it.** Detection evaluation applies the budget; a detector outputs only a score, which
 may be empty, for each assessed account.
@@ -207,8 +207,8 @@ several days.
 ### 7.3 Performance metrics
 
 The performance metrics are worked out for each period, from its observation points, at each alert
-budget in section 7.2. Alert outcomes are as defined in [glossary.md](glossary.md). The reasons for
-the choices below are in section 8.3.
+budget in section 7.2. Alert outcomes are as defined in [glossary.md](../domain/glossary.md). The
+reasons for the choices below are in section 8.3.
 
 **What is counted.**
 
@@ -274,12 +274,12 @@ both, from the temporal data analysis notebook.
 ## 8. Design decisions
 
 Each decision states why it is needed, the options compared and the choice made. Each heading is
-a short form of the title of the decision's entry in [decisions.md](decisions.md).
+a short form of the title of the decision's entry in [decisions.md](../records/decisions.md).
 
 ### 8.1 Temporal split
 
-The decisions are for questions in
-[temporal_data_analysis.md](temporal_data_analysis.md), "What the temporal split must decide".
+The decisions are for questions in [temporal_data_analysis.md](../data/temporal_data_analysis.md),
+"What the temporal split must decide".
 
 #### Use the days after 10 September only to see outcomes
 
@@ -498,7 +498,7 @@ the transaction labels to record the patterns file's hash, which they do not yet
 ## 10. Risks, limitations and assumptions
 
 - **Synthetic ground truth.** The labels are complete, immediate and certain, unlike a bank's,
-  which come late and partly from investigations ([data/README.md](../data/README.md), How the
+  which come late and partly from investigations ([data/README.md](../../data/README.md), How the
   laundering flag is set).
 - **Unused mules.** The 208 accounts that become mules after 10 September are not used as actual
   mules.
@@ -525,8 +525,8 @@ the transaction labels to record the patterns file's hash, which they do not yet
 
 - confidence intervals for the performance metrics, given the small numbers of actual mules (7.3);
 - detection effectiveness by laundering pattern (7.4), with the related items in
-  [backlog.md](backlog.md): a "no scheme" group, patterns the mule label cannot measure, fragment
-  schemes, and measuring by scheme as well as by account;
+  [backlog.md](../records/backlog.md): a "no scheme" group, patterns the mule label cannot measure,
+  fragment schemes, and measuring by scheme as well as by account;
 - whether detection evaluation also covers threshold choice and stability, which the solution
   architecture lists;
-- splitting by owner, in [backlog.md](backlog.md).
+- splitting by owner, in [backlog.md](../records/backlog.md).

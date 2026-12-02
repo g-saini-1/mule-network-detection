@@ -1,7 +1,7 @@
 """Classify transfers by the accounts on each side (P4, P5).
 
-The rules are in `docs/transaction_preparation_guide.md`; the reasoning is in
-`docs/decisions.md`. Tests in `tests/test_transfers.py` are named by rule number.
+The rules are in `docs/data/transaction_preparation_guide.md`; the reasoning is in
+`docs/records/decisions.md`. Tests in `tests/payments/test_transfers.py` are named by rule number.
 
 - P4: payments from an account to itself are flagged `is_self_transfer`.
 - P5: payments between two accounts at the same bank with the same owner are flagged

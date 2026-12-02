@@ -1,8 +1,8 @@
 """Data contract for transaction labels, the ground truth for each transaction (T3).
 
 Produced by `build_transaction_labels` (T1, T2) and read by evaluation only; detection never reads
-it. The rules are in `docs/transaction_labelling_guide.md`. Contracts are described in
-DEVELOPMENT.md ("Data"); tests are in `tests/test_transaction_labels_contract.py`.
+it. The rules are in `docs/data/transaction_labelling_guide.md`. Contracts are described in
+DEVELOPMENT.md ("Data"); tests are in `tests/evaluation/test_transaction_labels_contract.py`.
 """
 
 import numpy as np

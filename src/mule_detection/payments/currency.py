@@ -1,7 +1,7 @@
 """Convert amounts to one base currency with rates inferred from the data (P6).
 
-The method is in `docs/currency_conversion_guide.md`; the reasoning is in `docs/decisions.md`.
-Tests in `tests/test_currency.py` are named by rule number.
+The method is in `docs/data/currency_conversion_guide.md`; the reasoning is in
+`docs/records/decisions.md`. Tests in `tests/payments/test_currency.py` are named by rule number.
 """
 
 import math

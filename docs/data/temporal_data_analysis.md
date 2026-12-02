@@ -4,11 +4,12 @@
 
 How transactions, laundering and mules are spread over the 18 days of HI-Small, and the questions
 this raises for the temporal split. The split itself is designed in
-[detection_evaluation_design.md](detection_evaluation_design.md). Facts about the data as a whole,
-e.g. that normal activity stops after 10 September, are in [data/README.md](../data/README.md)
-(Key characteristics). The figures come from `notebooks/temporal_data_analysis.ipynb`.
+[detection_evaluation_design.md](../architecture/detection_evaluation_design.md). Facts about the
+data as a whole, e.g. that normal activity stops after 10 September, are in
+[data/README.md](../../data/README.md) (Key characteristics). The figures come from
+`notebooks/temporal_data_analysis.ipynb`.
 
-![Figure 1. Transactions, laundering transactions, the laundering share and accounts becoming mules, per day, 1 to 18 September 2022](figures/daily_transactions_laundering_and_mules.svg)
+![Figure 1. Transactions, laundering transactions, the laundering share and accounts becoming mules, per day, 1 to 18 September 2022](../figures/daily_transactions_laundering_and_mules.svg)
 
 Figure 1. Daily figures, 1 to 18 September 2022, with weekends in bold; the shaded days are after
 normal activity stops.
@@ -54,6 +55,7 @@ laundering role). No account becomes a mule after 16 September.
 
 ## Where the questions are answered
 
-Each question is answered by a decision in [decisions.md](decisions.md). Once all questions are answered, the temporal split is written up in
-[detection_evaluation_design.md](detection_evaluation_design.md). This analysis is not updated as
-the questions are answered.
+Each question is answered by a decision in [decisions.md](../records/decisions.md). Once all
+questions are answered, the temporal split is written up in
+[detection_evaluation_design.md](../architecture/detection_evaluation_design.md). This analysis is
+not updated as the questions are answered.

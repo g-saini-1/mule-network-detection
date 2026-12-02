@@ -1,7 +1,7 @@
 # Development standards
 
 How code in this repository is written, checked and tested. Tooling choices and their
-reasoning are in `docs/decisions.md` (2026-10-28, "Adopt automated code-quality checks").
+reasoning are in `docs/records/decisions.md` (2026-10-28, "Adopt automated code-quality checks").
 
 Standards marked **enforced** are checked automatically by `make check`, pre-commit and CI.
 
@@ -17,7 +17,7 @@ Standards marked **enforced** are checked automatically by `make check`, pre-com
 | Large files, private keys, YAML/TOML syntax | `pre-commit-hooks` |
 
 Table 1. Automated checks and their tools. Where each runs is set out in
-[docs/test_strategy.md](docs/test_strategy.md) ("Quality gates").
+[docs/architecture/test_strategy.md](docs/architecture/test_strategy.md) ("Quality gates").
 
 - **`make check` is the definition of done** for any code change. CI runs the same target on
   every push to `main` and every pull request.
@@ -48,9 +48,11 @@ Table 1. Automated checks and their tools. Where each runs is set out in
 ## Tests
 
 The testing approach (test levels, test types, test data and quality gates) is in
-[docs/test_strategy.md](docs/test_strategy.md); the conventions for writing tests are below.
+[docs/architecture/test_strategy.md](docs/architecture/test_strategy.md); the conventions for
+writing tests are below.
 
-- **Layout:** `tests/test_<module>.py`, one file per module.
+- **Layout:** `tests/<context>/test_<module>.py`, one file per module, in the folder of the
+  module's bounded context (e.g. `tests/source/`); shared test helpers stay in `tests/`.
 - **Test behaviour, not implementation.** Each test checks one behaviour, e.g. one condition of
   a rule, through arrange, act and assert steps.
 - **Naming:** the name states the behaviour and its expected result, not the input, and starts
@@ -96,7 +98,7 @@ The testing approach (test levels, test types, test data and quality gates) is i
 3. If a notebook is affected, it runs from top to bottom.
 4. If documentation changed, the documentation checks in `.claude/skills/docs-check/SKILL.md`
    pass.
-5. Any departure from `scope_and_rationale.md` has a `docs/decisions.md` entry.
+5. Any departure from `scope_and_rationale.md` has a `docs/records/decisions.md` entry.
 6. No data, credentials, notebook outputs, personal email addresses or local paths are committed.
 
 The pull request description states what changed, why, and how it was verified, with the

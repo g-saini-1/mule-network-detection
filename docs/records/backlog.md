@@ -34,17 +34,17 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   remaining days are mostly laundering, so the temporal split must not use them as a realistic
   test period (see `data/README.md`, Key characteristics).
 - **Stage 2: when accounts are scored.** Labels can be built as at any point in time
-  (`docs/account_labelling_guide.md`, R6). Decide one observation point rule for every account,
+  (`docs/data/account_labelling_guide.md`, R6). Decide one observation point rule for every account,
   mules and non-mules alike; giving only mules a cut-off would let a model learn from how much
   history each class has rather than from behaviour.
 - **Stage 2: split by owner.** 637 of the 945 entities that own a mule account also own non-mule
   accounts, so a split by account could put one owner on both sides; consider splitting by owner.
 - **Stage 2: write the rules in SQL.** Express each rule as a SQL query over the transactions, run
   from Python (e.g. with DuckDB), so the rules read like the detection scenarios bank monitoring
-  teams write and tune. Needs a `docs/decisions.md` entry (tooling choice, new dependency) and
-  tests that run each query on small fixture tables.
+  teams write and tune. Needs a `docs/records/decisions.md` entry (tooling choice, new dependency)
+  and tests that run each query on small fixture tables.
 - **Stage 2: explain account labelling in financial crime.** Add an explanation of how account
-  labels work in financial crime to `docs/account_labelling_guide.md`.
+  labels work in financial crime to `docs/data/account_labelling_guide.md`.
 - **Stage 2: review the account labelling tests.**
 - **Stage 2 and 3: which label timestamp marks the leakage cut-off.** The first label version
   named one timestamp for leakage tests (`mule_since`, the first laundering payment). The final
@@ -88,7 +88,7 @@ items (GNN, simulated scam payments, BAF fairness audit, LI robustness check) ar
   detection approach (rules, ML, ML with graph features), alert volume at the budget, precision,
   recall, the false positive ratio (false positives per true mule) and the final detection
   effectiveness by laundering pattern. Section 3 commits Stage 5 to `model_card.md` and
-  `business_case.md` only, so a `docs/decisions.md` entry should settle whether this is a
+  `business_case.md` only, so a `docs/records/decisions.md` entry should settle whether this is a
   separate report or a section of the business case.
 - **Stage 5: scheme-starting accounts in the mule label.** The label cannot separate mules from
   accounts where a scheme starts and its money returns (e.g. the start of a cycle), because

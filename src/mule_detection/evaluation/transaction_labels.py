@@ -1,7 +1,8 @@
 """Transaction labels: each transaction's laundering flag and, where known, its scheme.
 
-The rules T1 to T3 are in `docs/transaction_labelling_guide.md`; the reasoning is in
-`docs/decisions.md`. Tests in `tests/test_transaction_labels.py` are named by rule number.
+The rules T1 to T3 are in `docs/data/transaction_labelling_guide.md`; the reasoning is in
+`docs/records/decisions.md`. Tests in `tests/evaluation/test_transaction_labels.py` are named by
+rule number.
 
 - T1: `is_laundering` is each ingested transaction's laundering flag.
 - T2: each patterns-file row is matched to the ingested transaction equal in every field but the

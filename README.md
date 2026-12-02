@@ -5,8 +5,8 @@ proceeds) in bank transfer networks, using AMLworld, IBM's synthetic dataset of 
 transactions with known laundering.
 
 **Status:** self-directed learning project. Stage 1 (data understanding) is complete; Stage 2
-(rules baseline) is in progress. Results come from synthetic data and are illustrative only, not claims
-of production performance.
+(rules baseline) is in progress. Results come from synthetic data and are illustrative only, not
+claims of production performance.
 
 ![A bank's mule detection pipeline, marked by what this project's data covers and which stage builds each part](docs/figures/detection_pipeline.svg)
 
@@ -14,8 +14,8 @@ Figure 1. A typical bank mule-detection pipeline, marked by what the AMLworld da
 Stage tags (S2 to S5) mark the parts this project builds; dashed boxes have no equivalent in the
 dataset.
 
-**How banks detect mule accounts, and what this dataset can and can't show:**
-[the full walkthrough](docs/bank_detection_architecture.md) covers the detection pipeline, what
+**How banks detect mule accounts, and what this dataset can and can't show:** [the full
+walkthrough](docs/domain/bank_detection_architecture.md) covers the detection pipeline, what
 AMLworld stands in for, and why one bank sees only part of a laundering chain.
 
 ## Stages
@@ -38,7 +38,7 @@ payment is known. That makes it useful for learning, and means results here are 
 overstate real-world performance. The project uses the HI-Small version, downloaded from Kaggle
 by script; no data is committed to this repository. Files, structure, validation results and
 limitations are described in [data/README.md](data/README.md), and the account-level mule label
-in [docs/account_labelling_guide.md](docs/account_labelling_guide.md).
+in [docs/data/account_labelling_guide.md](docs/data/account_labelling_guide.md).
 
 ## Setup
 
@@ -64,23 +64,22 @@ The exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb);
 
 | Type | Document | Contents |
 |---|---|---|
-| Explanation | [docs/bank_detection_architecture.md](docs/bank_detection_architecture.md) | How a bank detects mule accounts, and what the dataset covers (start here) |
-| Explanation | [docs/solution_architecture.md](docs/solution_architecture.md) | How this project's parts, bounded contexts and data layers fit together |
-| Explanation | [docs/rules_engine_design.md](docs/rules_engine_design.md) | The internal design of the rules engine |
-| Explanation | [docs/detection_evaluation_design.md](docs/detection_evaluation_design.md) | How detection evaluation backtests the detectors: point-in-time scoring, tuning kept apart from testing, champion and challenger |
-| Explanation | [docs/domain_primer.md](docs/domain_primer.md) | Fraud, scams, money laundering and mules explained |
-| Explanation | [docs/currency_conversion_guide.md](docs/currency_conversion_guide.md) | Why amounts in different currencies are converted to one base currency, and the limits of the approach |
+| Explanation | [docs/domain/bank_detection_architecture.md](docs/domain/bank_detection_architecture.md) | How a bank detects mule accounts, and what the dataset covers (start here) |
+| Explanation | [docs/architecture/solution_architecture.md](docs/architecture/solution_architecture.md) | How this project's parts, bounded contexts and data layers fit together |
+| Explanation | [docs/architecture/rules_engine_design.md](docs/architecture/rules_engine_design.md) | The internal design of the rules engine |
+| Explanation | [docs/architecture/detection_evaluation_design.md](docs/architecture/detection_evaluation_design.md) | How detection evaluation backtests the detectors: point-in-time scoring, tuning kept apart from testing, champion and challenger |
+| Explanation | [docs/data/currency_conversion_guide.md](docs/data/currency_conversion_guide.md) | Why amounts in different currencies are converted to one base currency, and the limits of the approach |
 | Plan and records | [scope_and_rationale.md](scope_and_rationale.md) | Rationale, stage plan and evaluation approach, fixed at the start |
-| Analysis | [docs/temporal_data_analysis.md](docs/temporal_data_analysis.md) | How transactions, laundering and mules are spread over the 18 days, and the questions this raises for the temporal split |
-| Plan and records | [docs/decisions.md](docs/decisions.md) | Data and modelling decisions, with the options considered and why |
-| Plan and records | [docs/backlog.md](docs/backlog.md) | Parked ideas and open questions for later stages |
-| Reference | [docs/glossary.md](docs/glossary.md) | Terms with one meaning across the project, and their definitions |
+| Analysis | [docs/data/temporal_data_analysis.md](docs/data/temporal_data_analysis.md) | How transactions, laundering and mules are spread over the 18 days, and the questions this raises for the temporal split |
+| Plan and records | [docs/records/decisions.md](docs/records/decisions.md) | Data and modelling decisions, with the options considered and why |
+| Plan and records | [docs/records/backlog.md](docs/records/backlog.md) | Parked ideas and open questions for later stages |
+| Reference | [docs/domain/glossary.md](docs/domain/glossary.md) | Terms with one meaning across the project, and their definitions |
 | Reference | [data/README.md](data/README.md) | Dataset source, structure, validation and limitations |
-| Reference | [docs/account_labelling_guide.md](docs/account_labelling_guide.md) | How each account gets its mule label: rules R1 to R7, label columns and counts |
-| Reference | [docs/transaction_preparation_guide.md](docs/transaction_preparation_guide.md) | How raw transactions are prepared for detection: rules P1 to P8 and the prepared columns |
-| Reference | [docs/transaction_labelling_guide.md](docs/transaction_labelling_guide.md) | How each transaction gets its laundering flag and scheme tags: rules T1 to T3 and the label columns |
+| Reference | [docs/data/account_labelling_guide.md](docs/data/account_labelling_guide.md) | How each account gets its mule label: rules R1 to R7, label columns and counts |
+| Reference | [docs/data/transaction_preparation_guide.md](docs/data/transaction_preparation_guide.md) | How raw transactions are prepared for detection: rules P1 to P8 and the prepared columns |
+| Reference | [docs/data/transaction_labelling_guide.md](docs/data/transaction_labelling_guide.md) | How each transaction gets its laundering flag and scheme tags: rules T1 to T3 and the label columns |
 | Reference | [DEVELOPMENT.md](DEVELOPMENT.md) | Coding, testing and reproducibility standards |
-| Reference | [docs/test_strategy.md](docs/test_strategy.md) | How the system is tested: principles, test levels, test types, test data and quality gates |
+| Reference | [docs/architecture/test_strategy.md](docs/architecture/test_strategy.md) | How the system is tested: principles, test levels, test types, test data and quality gates |
 | How-to | [WORKFLOW.md](WORKFLOW.md) | The steps each stage follows, from branch to release |
 
 Table 2. Project documentation, grouped by type.

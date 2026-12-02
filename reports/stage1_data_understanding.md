@@ -35,7 +35,7 @@ through three versions:
 
 The final labels also record when each account became a mule and can be built as at any point in
 time. An independent rebuild of the final labels matched with no differing rows. Reasoning for
-each version: [docs/decisions.md](../docs/decisions.md).
+each version: [docs/records/decisions.md](../docs/records/decisions.md).
 
 ## Build
 
@@ -45,12 +45,12 @@ each version: [docs/decisions.md](../docs/decisions.md).
   the laundering rate, time span, payment formats, and worked examples of fan-out, fan-in and
   cycle schemes.
 - **`make labels`:** tested account-level mule labels, with rules R1 to R7 documented in
-  [docs/account_labelling_guide.md](../docs/account_labelling_guide.md).
+  [docs/data/account_labelling_guide.md](../docs/data/account_labelling_guide.md).
 
 ## Done when
 
 Met. [data/README.md](../data/README.md) describes the data, its time span and its limitations,
-and the label definition is logged in [docs/decisions.md](../docs/decisions.md).
+and the label definition is logged in [docs/records/decisions.md](../docs/records/decisions.md).
 
 ## What this stage does not show
 

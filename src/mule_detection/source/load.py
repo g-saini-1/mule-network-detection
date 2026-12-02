@@ -6,7 +6,7 @@ inconsistently in the transactions file (e.g. `010` and `0010` are both bank 10)
 accounts file stores them unpadded; `normalise_bank_id` maps both to the unpadded form.
 
 `load_transactions` types the ingested transactions, which already carry their
-`transaction_id` (P1), as set in P2 of `docs/transaction_preparation_guide.md`.
+`transaction_id` (P1), as set in P2 of `docs/data/transaction_preparation_guide.md`.
 """
 
 import re

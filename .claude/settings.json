@@ -27,7 +27,6 @@
       "Bash(uv add *)",
       "Bash(uv remove *)",
       "Bash(uv lock *)",
-      "Edit(./docs/domain_primer.md)"
     ],
     "deny": [
       "Bash(pip install *)",

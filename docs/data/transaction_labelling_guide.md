@@ -44,4 +44,4 @@ the number of transactions with a `scheme_id` equals the number of rows in the p
 Table 1. Columns in `data/processed/transaction_labels.parquet`.
 
 The file records the hash of the raw file it was built from, taken from the ingested transactions
-([solution_architecture.md](solution_architecture.md), Data architecture).
+([solution_architecture.md](../architecture/solution_architecture.md), Data architecture).

@@ -122,7 +122,7 @@ AMLworld covers.
   `docs/figures/`. Files are lower-case snake_case. Explanatory documents are named
   `<subject>_<document type>.md` (e.g. `solution_architecture.md`), living records keep
   single-word names (`decisions.md`, `backlog.md`), and figures are named after what they show.
-  List each new document in the README's documentation table under its type.
+  List each new document in the README's documentation table under its area.
 
 ## How to work
 

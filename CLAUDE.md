@@ -27,22 +27,8 @@ plan and evaluation approach are in `scope_and_rationale.md`.
 
 ## Current state
 
-- **Stage 1 (data understanding) is closed:** merged to `main` and tagged `v0.1`.
-- **Stage 2 (rules baseline) is in progress** on `stage-2-rules`. The package is organised by
-  bounded context (`docs/solution_architecture.md`, Domain model). Transaction preparation rules
-  P1 to P8 are built (`docs/transaction_preparation_guide.md`), with P1 applied once at
-  ingestion: `make ingest` publishes `data/interim/ingested_transactions.parquet` and
-  `make prepare-data` publishes `data/interim/transactions.parquet` (both write, audit, publish),
-  with data contracts for ingested, typed and prepared transactions. The transaction labels T1 to T3
-  (`docs/transaction_labelling_guide.md`) are built, with a data contract, and `make labels`
-  publishes `data/processed/transaction_labels.parquet`; the practitioner review of them, the
-  detection evaluation design and the rules engine follow. Stage 2 notes are in `docs/backlog.md`.
-- **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
-  are in `docs/account_labelling_guide.md`. Payment order is ignored because AMLworld's
-  timestamps within a scheme don't follow the money, so don't build rules on payment order
-  without checking this first.
-- **Environment:** `uv` with Python 3.12, virtual environment in `.venv`. Stage 2 has added
-  `pandera` (for data contracts) and `pytest-cov`.
+Each stage's status is in `README.md` (status line and stage table); parked items and open
+questions are in `docs/backlog.md`.
 
 ## Commands
 
@@ -66,6 +52,8 @@ make check          # format check, lint, type check and tests (what CI runs)
   only once the Makefile wires it up.
 - **Run a notebook from the terminal**, keeping the repository copy free of outputs:
   `uv run jupyter nbconvert --to notebook --execute notebooks/01_eda.ipynb --output-dir <dir>`.
+- **Environment:** `uv` with Python 3.12, virtual environment in `.venv`; `pandera` for data
+  contracts and `pytest-cov` for coverage.
 
 ## Architecture
 
@@ -83,6 +71,14 @@ make check          # format check, lint, type check and tests (what CI runs)
   `payments/` (transfer flags, currency conversion), `detection/` (rules, features, models),
   `evaluation/` (account and transaction labels, metrics, costs, thresholds, stability), and
   `utils/` (config) shared by all. Nothing in `detection/` imports from `evaluation/`.
+- **Labels:** load with `mule_detection.evaluation.account_labels.load_labels()`. Rules R1 to R7
+  are in `docs/account_labelling_guide.md`. Payment order is ignored because AMLworld's
+  timestamps within a scheme don't follow the money, so don't build rules on payment order
+  without checking this first.
+- **Detectors and evaluation:** detection evaluation sets the temporal split, the assessed
+  accounts at each observation point, the alert budget and the performance metrics
+  (`docs/detection_evaluation_design.md`). A detector outputs only a score, which may be empty,
+  for each assessed account it is given.
 - **Config, not code:** paths, split dates, rule thresholds and cost assumptions live in
   `configs/*.yaml`, read with `mule_detection.utils.config.load_config()` and resolved with
   `repo_path()`.
@@ -173,8 +169,11 @@ Table 2. Personas used in this project.
   file paths or commands). Views run system context, containers, components, domain model, then
   data; cross-cutting concerns get their own section, and status is document metadata. A
   component's internal design goes in its own design document (`<component>_design.md`), linked
-  from the components table and written to the same rules. Each fact appears once: a caption says what its figure shows, and
-  text doesn't restate a figure or another section.
+  from the components table and written to the same rules. Each fact appears once: a caption says
+  what its figure shows, and text doesn't restate a figure or another section. A design document
+  has a status line, then these sections: purpose and scope, context, quality goals, solution
+  strategy, building block view, runtime view, detailed design, design decisions, data, risks,
+  limitations and assumptions, and open questions.
 - **The tech lead reviews code as an industry team would,** to the standard of a production
   codebase and to recognised practice (Google's code review guide, PEP 8, *Architecture Patterns
   with Python*, Fowler's refactorings, Google's ML Test Score). It reviews only the change under

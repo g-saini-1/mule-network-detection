@@ -33,7 +33,7 @@ Table 1. External systems the mule detection system depends on.
 | Mule detection application | Batch application | Python, run one job at a time | Ingests and prepares data, builds labels, scores accounts and evaluates the scores |
 | Raw zone | Data store | Files as downloaded | Holds the source files unchanged |
 | Interim zone | Data store | Parquet files | Holds ingested transactions and prepared transactions |
-| Processed zone | Data store | Parquet files | Holds account and transaction labels, the temporal split and scores |
+| Processed zone | Data store | Parquet files | Holds account and transaction labels, the temporal split, assessed accounts, scores and results |
 
 Table 2. Containers of the mule detection system.
 
@@ -52,7 +52,7 @@ design, where it has one, is in its own design document.
 | Feature pipeline | Account, velocity and graph features | |
 | ML model | Train and score the account model | |
 | Ground truth | Build account labels from typed transactions, and transaction labels from the ingested transactions and the patterns file ([account_labelling_guide.md](account_labelling_guide.md), [transaction_labelling_guide.md](transaction_labelling_guide.md)) | |
-| Detection evaluation | Temporal split, metrics at the alert budget, costs, thresholds and stability | [detection_evaluation_design.md](detection_evaluation_design.md) |
+| Detection evaluation | Temporal split, metrics at the alert budget, thresholds and stability | [detection_evaluation_design.md](detection_evaluation_design.md) |
 
 Table 3. Components of the mule detection application.
 
@@ -84,8 +84,9 @@ Three rules govern how the contexts relate ([decisions.md](decisions.md), 2026-1
   detection evaluation reads the labels.
 - **Source data uses payments, never the reverse.** Transaction preparation applies the payment
   rules, and the payment rules depend on no other context.
-- **Detection takes only observation points from evaluation.** The temporal split sets when each
-  account is scored; the labels stay in evaluation.
+- **Detection takes only observation points and assessed accounts from evaluation.** The temporal
+  split sets when accounts are scored, and the assessed accounts set which; the labels stay in
+  evaluation.
 
 The terms used across every context, and their meanings, are in [glossary.md](glossary.md).
 
@@ -121,11 +122,13 @@ data/README.md, with an entity relationship diagram under Structure.
 | Accounts and patterns | Raw | Source files as downloaded | Data ingestion and validation | Transaction preparation (accounts), ground truth (patterns) |
 | Download manifest | Raw | Record of each download | Data ingestion and validation | Data ingestion and validation |
 | Ingested transactions | Interim | Every raw transaction with its fields as text, its transaction ID and the raw file's hash | Data ingestion and validation | Transaction preparation, ground truth |
-| Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline |
+| Prepared transactions | Interim | Transactions standardised for detection ([transaction_preparation_guide.md](transaction_preparation_guide.md)) | Transaction preparation | Rules engine, feature pipeline, detection evaluation (assessed accounts only) |
 | Account labels | Processed | One row per account: whether it is a mule, and when it was first involved in laundering | Ground truth | Detection evaluation |
 | Transaction labels | Processed | One row per transaction: whether it is laundering, and its scheme and laundering pattern where known ([transaction_labelling_guide.md](transaction_labelling_guide.md)) | Ground truth | Detection evaluation |
-| Temporal split | Processed | Each account's period (train, validation or test) and its observation point | Detection evaluation | Rules engine, ML model, detection evaluation |
-| Rule scores | Processed | For each account and period: the rules that fired, the values that triggered them, and the account's rank against the alert budget | Rules engine | Detection evaluation |
+| Temporal split | Processed | One row per observation point: its time, its period (training, validation or test) and the end of its outcome window | Detection evaluation | Rules engine, ML model, detection evaluation |
+| Assessed accounts | Processed | One row per account per observation point: the accounts with at least one transaction before the point | Detection evaluation | Rules engine, ML model, detection evaluation |
+| Rule scores | Processed | One row per assessed account per observation point: its score, which may be empty, and the rules that fired with the values that triggered them | Rules engine | Detection evaluation |
+| Results | Processed | For each detector, period and alert budget: the performance metrics and the counts behind them, the value at each observation point, and the code version and input hashes | Detection evaluation | Reports |
 
 Table 5. Datasets: what each holds, which component builds it and which use it.
 
